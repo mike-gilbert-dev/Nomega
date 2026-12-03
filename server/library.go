@@ -21,6 +21,10 @@ var supportedFormats = map[string]bool{
 	"pdf":     true,
 	"zim":     true,
 	"pmtiles": true,
+
+	// Local LLM module: used by the server's runner, never opened in a viewer.
+	FormatLLM:        true,
+	FormatLLMRuntime: true,
 }
 
 var packIDPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
@@ -242,6 +246,8 @@ func scanPack(root, rel string) *Pack {
 	} else if !declared[m.Entrypoint] {
 		invalid = append(invalid, fmt.Sprintf("entrypoint %q is not listed in files.", m.Entrypoint))
 	}
+
+	invalid = append(invalid, validateFormat(&m)...)
 
 	p.Problems = append(p.Problems, invalid...)
 	p.Problems = append(p.Problems, incomplete...)

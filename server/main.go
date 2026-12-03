@@ -319,7 +319,9 @@ func (s *server) handleContent(w http.ResponseWriter, r *http.Request) {
 	pack := s.lib.FindPack(r.PathValue("pack"))
 	var abs string
 	ok := false
-	if pack != nil && pack.Status == StatusOK {
+	// LLM packs hold multi-gigabyte models and programs that only the
+	// server's runner uses; the browser never needs to fetch them.
+	if pack != nil && pack.Status == StatusOK && !isLLMFormat(pack.Manifest.Format) {
 		abs, ok = pack.files[r.PathValue("path")]
 	}
 	s.mu.RUnlock()

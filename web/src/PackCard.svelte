@@ -12,6 +12,7 @@
   import MapIcon from '@lucide/svelte/icons/map';
   import HeartPulseIcon from '@lucide/svelte/icons/heart-pulse';
   import PackageIcon from '@lucide/svelte/icons/package';
+  import BotIcon from '@lucide/svelte/icons/bot';
   import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
   import CircleDashedIcon from '@lucide/svelte/icons/circle-dashed';
   import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
@@ -33,6 +34,7 @@
     manuals: BookTextIcon,
     maps: MapIcon,
     medical: HeartPulseIcon,
+    ai: BotIcon,
   };
   const CategoryIcon = $derived(categoryIcons[m?.category ?? ''] ?? PackageIcon);
 
@@ -46,6 +48,8 @@
 
   // ZIM packs open in the in-app viewer; PDFs open in the browser's own viewer.
   const inApp = $derived(m?.format === 'zim' || m?.format === 'pmtiles');
+  // LLM model and runtime packs are used by Chat, not opened on their own.
+  const forChat = $derived(m?.format === 'llm' || m?.format === 'llm-runtime');
   const contentUrl = $derived(
     !m
       ? ''
@@ -230,7 +234,9 @@
       {/if}
     </p>
     {#if pack.status === 'ok'}
-      {#if inApp}
+      {#if forChat}
+        <span class="text-muted-foreground shrink-0 text-xs">Used by Chat</span>
+      {:else if inApp}
         <Button href={contentUrl} size="sm">Open</Button>
       {:else}
         <Button href={contentUrl} target="_blank" rel="noopener" size="sm">
