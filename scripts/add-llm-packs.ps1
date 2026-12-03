@@ -1,11 +1,16 @@
-# Adds the local-LLM test packs to a library: the llama.cpp runtime for
-# Windows (Vulkan build) and the small Gemma 4 E2B model. Needs internet.
+# Adds the local-LLM packs to a library: the llama.cpp runtime for Windows
+# (Vulkan build) and a Gemma 4 model. Needs internet.
 #
-#   add-llm-packs.ps1 -Library "F:\Offline Library\OfflineLibrary"
+#   add-llm-packs.ps1 -Library "F:\Offline Library\OfflineLibrary"                     small model (3.1 GB)
+#   add-llm-packs.ps1 -Library "F:\Offline Library\OfflineLibrary" -Model gemma-4-26b  large model (17 GB)
+#
+# Run it once per model; Chat picks the largest installed model that fits the
+# computer, so keep the small one as the fallback for less capable machines.
 #
 # Downloads are pinned and checked against published SHA-256 checksums; a
 # mismatch stops the script before anything is added. library.json is backed
-# up before it is changed, and the two packs are added only if missing.
+# up before it is changed, and packs are added only if missing. The runtime
+# is left alone when the same build is already installed and complete.
 # Safe to re-run: finished downloads are reused and resumed if interrupted.
 #
 # Downloads go to -StagingDir (default: a folder in %TEMP% on the local disk)
@@ -14,18 +19,51 @@
 # copy is easy to retry without downloading again.
 param(
   [Parameter(Mandatory)] [string]$Library,
+  [ValidateSet('gemma-4-e2b', 'gemma-4-26b')] [string]$Model = 'gemma-4-e2b',
   [string]$StagingDir = (Join-Path $env:TEMP 'olib-llm')
 )
 $ErrorActionPreference = 'Stop'
 
 # ---- Pinned downloads (update deliberately, together with the checksums) ----
-$model = @{
-  Id     = 'gemma-4-e2b'
-  File   = 'gemma-4-E2B-it-Q4_K_M.gguf'
-  Url    = 'https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_K_M.gguf'
-  Size   = 3106738272
-  Sha256 = '740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8'
+# Requirements are listed best first; GB values are compared after rounding
+# the computer's memory to whole GB (server/hwprobe.go).
+$models = @{
+  'gemma-4-e2b' = @{
+    Id            = 'gemma-4-e2b'
+    File          = 'gemma-4-E2B-it-Q4_K_M.gguf'
+    Repo          = 'unsloth/gemma-4-E2B-it-GGUF'
+    Size          = 3106738272
+    Sha256        = '740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8'
+    Version       = 'Q4_K_M'
+    Title         = 'Gemma 4 E2B (small chat model)'
+    Description   = 'Small local language model for Chat. Runs on most computers, with or without a graphics card.'
+    ContextTokens = 8192
+    Requirements  = @(
+      [ordered]@{ mode = 'gpu'; minVramGB = 4 },
+      [ordered]@{ mode = 'cpu'; minRamGB = 8 }
+    )
+  }
+  'gemma-4-26b' = @{
+    Id            = 'gemma-4-26b'
+    File          = 'gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf'
+    Repo          = 'unsloth/gemma-4-26B-A4B-it-GGUF'
+    Size          = 17010980576
+    Sha256        = 'ef728c8e0c337fd1067b947af006e38a9ef2419e56feced4fd29b4bf0636e30c'
+    Version       = 'UD-Q4_K_XL'
+    Title         = 'Gemma 4 26B (large chat model)'
+    Description   = 'Larger, more accurate local language model for Chat. Best with a graphics card that has 20 GB of memory; also runs, more slowly, with 32 GB of system memory.'
+    ContextTokens = 16384
+    # 17 GB of weights plus room for the conversation. With less graphics
+    # memory, llama.cpp keeps part of the model in system memory (split).
+    Requirements  = @(
+      [ordered]@{ mode = 'gpu'; minVramGB = 20 },
+      [ordered]@{ mode = 'split'; minVramGB = 8; minRamGB = 32 },
+      [ordered]@{ mode = 'cpu'; minRamGB = 32 }
+    )
+  }
 }
+$llm = $models[$Model]
+$llm.Url = "https://huggingface.co/$($llm.Repo)/resolve/main/$($llm.File)"
 $runtime = @{
   Id     = 'llm-runtime'
   Build  = 'b11785'
@@ -59,56 +97,71 @@ function Write-JsonFile([string]$Path, $Value) {
 }
 
 # ---- Model pack ----
-$modelDir  = Join-Path $Library "packs\$($model.Id)"
-$modelDest = Join-Path $modelDir "content\$($model.File)"
-$modelStaged = Join-Path $StagingDir $model.File
+$modelDir  = Join-Path $Library "packs\$($llm.Id)"
+$modelDest = Join-Path $modelDir "content\$($llm.File)"
+$modelStaged = Join-Path $StagingDir $llm.File
 if (-not (Test-Path $modelDest)) {
   if (-not (Test-Path $modelStaged)) {
-    Write-Host "Downloading $($model.File) (about 3.1 GB) to $StagingDir ..."
-    & (Join-Path $PSScriptRoot 'download-resumable.ps1') -Url $model.Url -Dest $modelStaged
+    Write-Host ("Downloading {0} ({1:N1} GB) to {2} ..." -f $llm.File, ($llm.Size / 1GB), $StagingDir)
+    & (Join-Path $PSScriptRoot 'download-resumable.ps1') -Url $llm.Url -Dest $modelStaged
   }
-  Assert-Download $model $modelStaged
-  Write-Host "Copying $($model.File) to the library ..."
+  Assert-Download $llm $modelStaged
+  Write-Host "Copying $($llm.File) to the library ..."
   New-Item -ItemType Directory -Force (Split-Path $modelDest) | Out-Null
   Copy-Item -Force $modelStaged "$modelDest.copying"
   Move-Item -Force "$modelDest.copying" $modelDest
 }
-Assert-Download $model $modelDest   # re-checks the copy on the library drive
+Assert-Download $llm $modelDest   # re-checks the copy on the library drive
 Remove-Item "$modelDest.part" -ErrorAction SilentlyContinue   # left by older direct downloads
 Remove-Item $modelStaged -ErrorAction SilentlyContinue
 
 Write-JsonFile (Join-Path $modelDir 'pack.json') ([ordered]@{
   schemaVersion = 1
-  packId        = $model.Id
-  title         = 'Gemma 4 E2B (small chat model)'
-  description   = 'Small local language model for Chat. Runs on most computers, with or without a graphics card.'
+  packId        = $llm.Id
+  title         = $llm.Title
+  description   = $llm.Description
   category      = 'ai'
   format        = 'llm'
-  version       = 'Q4_K_M'
+  version       = $llm.Version
   languages     = @('en')
   contentDate   = '2026'
-  entrypoint    = "content/$($model.File)"
-  files         = @([ordered]@{ path = "content/$($model.File)"; sizeBytes = $model.Size; sha256 = $model.Sha256 })
+  entrypoint    = "content/$($llm.File)"
+  files         = @([ordered]@{ path = "content/$($llm.File)"; sizeBytes = $llm.Size; sha256 = $llm.Sha256 })
   source        = [ordered]@{
     name        = 'Google Gemma 4 (GGUF by Unsloth)'
-    url         = 'https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF'
+    url         = "https://huggingface.co/$($llm.Repo)"
     license     = 'Apache-2.0'
     attribution = 'Gemma 4 by Google DeepMind; quantized by Unsloth.'
   }
   viewer        = [ordered]@{
     family        = 'gemma-4'
-    contextTokens = 8192
-    requirements  = @(
-      [ordered]@{ mode = 'gpu'; minVramGB = 4 },
-      [ordered]@{ mode = 'cpu'; minRamGB = 8 }
-    )
+    contextTokens = $llm.ContextTokens
+    requirements  = $llm.Requirements
   }
 })
-Write-Host "OK: model pack $($model.Id)"
+Write-Host "OK: model pack $($llm.Id)"
 
 # ---- Runtime pack ----
 $runtimeDir = Join-Path $Library "packs\$($runtime.Id)"
 $platformDir = Join-Path $runtimeDir 'content\windows-x64'
+
+# Already installed: the same build with every file present at its size. (The
+# app checks their SHA-256 itself before each start.)
+function Test-RuntimeInstalled {
+  $manifest = Join-Path $runtimeDir 'pack.json'
+  if (-not (Test-Path $manifest)) { return $false }
+  $existing = Get-Content -Raw -Encoding UTF8 $manifest | ConvertFrom-Json
+  if ($existing.version -ne $runtime.Build -or -not $existing.files) { return $false }
+  foreach ($f in $existing.files) {
+    $p = Join-Path $runtimeDir ($f.path -replace '/', '\')
+    if (-not (Test-Path $p) -or (Get-Item $p).Length -ne $f.sizeBytes) { return $false }
+  }
+  return $true
+}
+
+if (Test-RuntimeInstalled) {
+  Write-Host "OK: runtime pack $($runtime.Id) $($runtime.Build) is already installed"
+} else {
 New-Item -ItemType Directory -Force $StagingDir | Out-Null
 $zip = Join-Path $StagingDir $runtime.File
 if (-not (Test-Path $zip) -or (Get-Item $zip).Length -ne $runtime.Size) {
@@ -159,10 +212,11 @@ Write-JsonFile (Join-Path $runtimeDir 'pack.json') ([ordered]@{
   viewer        = [ordered]@{ platforms = [ordered]@{ 'windows-x64' = 'content/windows-x64/llama-server.exe' } }
 })
 Write-Host "OK: runtime pack $($runtime.Id) ($($files.Count) files)"
+}
 
 # ---- library.json ----
 $lib = Get-Content -Raw -Encoding UTF8 $libraryJson | ConvertFrom-Json
-$wanted = @("packs/$($runtime.Id)/pack.json", "packs/$($model.Id)/pack.json")
+$wanted = @("packs/$($runtime.Id)/pack.json", "packs/$($llm.Id)/pack.json")
 $missing = @($wanted | Where-Object { $lib.packs -notcontains $_ })
 if ($missing.Count) {
   $backup = "$libraryJson.bak-$(Get-Date -Format yyyyMMdd-HHmmss)"
@@ -171,6 +225,6 @@ if ($missing.Count) {
   Write-JsonFile $libraryJson $lib
   Write-Host "Added to library.json: $($missing -join ', ') (backup: $backup)"
 } else {
-  Write-Host 'library.json already lists both packs.'
+  Write-Host 'library.json already lists these packs.'
 }
 Write-Host 'Done. Test with: cd server; go run . -dev -library "<this library folder>"'
