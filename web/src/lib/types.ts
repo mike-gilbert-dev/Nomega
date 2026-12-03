@@ -32,6 +32,36 @@ export interface Pack {
   totalBytes: number;
 }
 
+// ---- Chat (server/hwprobe.go, server/llmrunner.go) ----
+
+export type LLMMode = 'gpu' | 'split' | 'cpu';
+
+export interface ModelOption {
+  packId: string;
+  title: string;
+  sizeBytes: number;
+  mode?: LLMMode;
+  needs?: string;
+  contextTokens?: number;
+}
+
+export interface RunnerInfo {
+  state: 'stopped' | 'starting' | 'ready' | 'failed';
+  packId?: string;
+  mode?: LLMMode;
+  problem?: string;
+}
+
+export interface LLMStatus {
+  platform: string;
+  runtimeOk: boolean;
+  hardware: { ramBytes: number; gpus: { id: string; name: string; totalMiB: number; freeMiB: number }[] };
+  models: ModelOption[];
+  choice: ModelOption | null;
+  problems: string[];
+  runner: RunnerInfo;
+}
+
 export interface Library {
   root: string;
   available: boolean;

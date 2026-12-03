@@ -233,6 +233,10 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("POST /api/llm/start", s.handleLLMStart)
 	mux.HandleFunc("POST /api/llm/stop", s.handleLLMStop)
 	mux.HandleFunc("POST /api/llm/chat", s.handleLLMChat)
+	mux.HandleFunc("GET /api/chats", s.handleListChats)
+	mux.HandleFunc("GET /api/chats/{id}", s.handleGetChat)
+	mux.HandleFunc("PUT /api/chats/{id}", s.handleSaveChat)
+	mux.HandleFunc("DELETE /api/chats/{id}", s.handleDeleteChat)
 
 	ui, err := fs.Sub(webFS, "webdist")
 	if err != nil {

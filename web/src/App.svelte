@@ -15,6 +15,7 @@
   import ServerOffIcon from '@lucide/svelte/icons/server-off';
   import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
   import MailIcon from '@lucide/svelte/icons/mail';
+  import BotIcon from '@lucide/svelte/icons/bot';
   import SettingsIcon from '@lucide/svelte/icons/settings';
   import SearchIcon from '@lucide/svelte/icons/search';
   import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
@@ -96,6 +97,9 @@
   });
 
   const readyCount = $derived(lib?.packs.filter((p) => p.status === 'ok').length ?? 0);
+  // Chat is offered once the library has a model pack (the Chat page explains
+  // anything else that's missing, such as the runtime).
+  const hasChat = $derived(lib?.packs.some((p) => p.status === 'ok' && p.manifest?.format === 'llm') ?? false);
 
   // ---- Search, tag filter and pages ----
   // Kept for the browser tab (sessionStorage) so a reload doesn't lose your
@@ -182,6 +186,11 @@
   {#await import('./messages/Messages.svelte') then { default: Messages }}
     <Messages />
   {/await}
+{:else if hash.startsWith('#/chat')}
+  <!-- Chat is built in too; it talks to the model the launcher runs. -->
+  {#await import('./chat/Chat.svelte') then { default: Chat }}
+    <Chat />
+  {/await}
 {:else if hash.startsWith('#/settings')}
   <Settings />
 {:else if route && viewerPack && contentOrigin && !serverDown && lib?.available}
@@ -213,6 +222,11 @@
       </div>
     </div>
     <div class="flex items-center gap-2">
+      {#if hasChat}
+        <Button variant="outline" href="#/chat">
+          <BotIcon data-icon="inline-start" /> Chat
+        </Button>
+      {/if}
       <Button variant="outline" href="#/messages">
         <MailIcon data-icon="inline-start" /> Messages
       </Button>

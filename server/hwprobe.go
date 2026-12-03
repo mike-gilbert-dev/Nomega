@@ -47,6 +47,9 @@ type ModelOption struct {
 	SizeBytes int64  `json:"sizeBytes"`
 	Mode      string `json:"mode,omitempty"`  // the first requirement that fits: gpu, split or cpu
 	Needs     string `json:"needs,omitempty"` // when it doesn't fit, what it would need, in plain words
+	// ContextTokens is how much conversation the model is started with (0 =
+	// the model's own default); Chat trims older messages to fit.
+	ContextTokens int `json:"contextTokens,omitempty"`
 }
 
 // LLMStatus is what GET /api/llm/status reports.
@@ -172,6 +175,7 @@ func rankModels(models []*Pack, hw Hardware) ([]ModelOption, *ModelOption) {
 		o := ModelOption{PackID: p.Manifest.PackID, Title: p.Manifest.Title, SizeBytes: p.TotalBytes}
 		settings, err := modelSettings(p.Manifest)
 		if err == nil {
+			o.ContextTokens = settings.ContextTokens
 			for _, r := range settings.Requirements {
 				if fits(r, hw) {
 					o.Mode = r.Mode

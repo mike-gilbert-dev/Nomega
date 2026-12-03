@@ -234,7 +234,9 @@
       {/if}
     </p>
     {#if pack.status === 'ok'}
-      {#if forChat}
+      {#if forChat && m?.format === 'llm'}
+        <Button href="#/chat" variant="outline" size="sm">Chat</Button>
+      {:else if forChat}
         <span class="text-muted-foreground shrink-0 text-xs">Used by Chat</span>
       {:else if inApp}
         <Button href={contentUrl} size="sm">Open</Button>
