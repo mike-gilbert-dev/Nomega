@@ -50,8 +50,9 @@ type server struct {
 	updates updater
 	restart chan struct{} // the updater signals here once new launchers are in place
 
-	llm   llmProbeCache // hardware and model choice for Chat
-	probe hwProbe       // zero value means the real machine (tests replace it)
+	llm    llmProbeCache // hardware and model choice for Chat
+	probe  hwProbe       // zero value means the real machine (tests replace it)
+	runner llmRunner     // the running llama-server, if Chat has been started
 }
 
 func main() {
@@ -154,6 +155,7 @@ func main() {
 	_ = srv.Shutdown(shutdownCtx)
 	_ = csrv.Shutdown(shutdownCtx)
 	s.archives.closeAll()
+	s.runner.stop() // frees the model's memory before a restart or exit
 
 	if restarting {
 		dir, name, err := launcherLocation()
@@ -228,6 +230,9 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("POST /api/update/install", s.handleUpdateInstall)
 	mux.HandleFunc("GET /api/update/status", s.handleUpdateStatus)
 	mux.HandleFunc("GET /api/llm/status", s.handleLLMStatus)
+	mux.HandleFunc("POST /api/llm/start", s.handleLLMStart)
+	mux.HandleFunc("POST /api/llm/stop", s.handleLLMStop)
+	mux.HandleFunc("POST /api/llm/chat", s.handleLLMChat)
 
 	ui, err := fs.Sub(webFS, "webdist")
 	if err != nil {

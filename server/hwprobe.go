@@ -323,10 +323,20 @@ func (c *llmProbeCache) reset() {
 	c.mu.Unlock()
 }
 
+// handleLLMStatus reports the (cached) probe and the runner's live state.
 func (s *server) handleLLMStatus(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, struct {
+		*LLMStatus
+		Runner RunnerInfo `json:"runner"`
+	}{s.llmStatus(r.URL.Query().Has("refresh")), s.runner.status()})
+}
+
+// llmStatus returns the cached probe result, probing first if there is none
+// or refresh is set.
+func (s *server) llmStatus(refresh bool) *LLMStatus {
 	s.llm.mu.Lock()
 	defer s.llm.mu.Unlock()
-	if s.llm.status == nil || r.URL.Query().Has("refresh") {
+	if s.llm.status == nil || refresh {
 		s.mu.RLock()
 		lib := s.lib
 		s.mu.RUnlock()
@@ -338,5 +348,5 @@ func (s *server) handleLLMStatus(w http.ResponseWriter, r *http.Request) {
 		// half-finished probe cached.
 		s.llm.status = buildLLMStatus(context.Background(), lib, platformKeyFor(runtime.GOOS, runtime.GOARCH), probe)
 	}
-	writeJSON(w, s.llm.status)
+	return s.llm.status
 }
