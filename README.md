@@ -10,6 +10,11 @@ It can also send and receive [Meshtastic](https://meshtastic.org) messages
 through a LoRa radio plugged in over USB, so it stays useful without internet
 or cell service.
 
+With the optional Chat packs, it also runs a local AI assistant
+([llama.cpp](https://github.com/ggml-org/llama.cpp) with a Gemma 4 model)
+entirely on the computer it's plugged into. Without those packs, nothing
+about the library changes.
+
 ```text
 DRIVE/
   start-windows.exe          ← double-click on Windows
@@ -22,6 +27,8 @@ DRIVE/
     packs/<pack-id>/pack.json
     packs/<pack-id>/content/…
     data/messages/<node>.jsonl ← Meshtastic message history (created on use)
+    data/chats/<id>.json     ← saved Chat conversations (created on use)
+    data/tags.json           ← your tags (created on use)
 ```
 
 Updates replace only the `start-*` launchers; `OfflineLibrary/` is never
@@ -40,6 +47,12 @@ touched by the updater.
 | `scripts/make-test-drive.mjs` | Generates `test-drive/OfflineLibrary` (sample PDF pack plus a deliberately incomplete maps pack). |
 | `web/src/messages/` | Meshtastic Messages: radio connection over Web Serial, conversations, delivery status, history. Uses `@meshtastic/core` with our own serial transport and browser shims (see the comments in those files). |
 | `server/messages.go` | Message history API: append-only JSON Lines per radio in `OfflineLibrary/data/messages/`. |
+| `server/llmpack.go` | The `llm` (model) and `llm-runtime` (llama-server) pack formats: validation, and checksum verification of the runtime. |
+| `server/hwprobe*.go` | Reads system memory and the graphics cards llama.cpp can use, and picks the model that fits (`GET /api/llm/status`). |
+| `server/llmrunner.go`, `server/llmproc_*.go` | Starts and stops llama-server and streams chat requests to it (`/api/llm/start`, `/stop`, `/chat`). |
+| `server/chats.go` | Chat history API: one JSON file per conversation in `OfflineLibrary/data/chats/`. |
+| `web/src/chat/` | The Chat page: model state, streaming answers, saved chats, and a small HTML-escaping Markdown renderer. |
+| `scripts/add-llm-packs.ps1` | Adds the llama.cpp runtime (Windows, Vulkan) and the Gemma 4 E2B model to a library, checking pinned SHA-256 checksums. |
 | `server/update*.go`, `server/releasekey.go`, `server/restart_*.go` | In-app updates: release check, signed-manifest verification, download, file swap and restart. |
 | `server/cmd/releasesign/` | Creates the release signing key and signs `release.json`. |
 | `scripts/build.ps1` | Builds the UI, cross-compiles all four launchers, and assembles `dist/drive`. `-Version v1.2.3` makes a release build. |
@@ -93,9 +106,17 @@ Tests: `cd server; go test ./...`
 - `/content/` serves only files declared in a pack manifest and verified by
   the last scan. Paths can't contain `..`, `\` or `:`, or be absolute, and
   symlinks may not escape the pack folder.
-- Packs are opened read-only. The only thing written to the library folder is
-  Meshtastic message history (`OfflineLibrary/data/messages/`), through an API
-  that accepts only an 8-hex-digit node ID as the file name.
+- Packs are opened read-only. The only things written to the library folder
+  are in `OfflineLibrary/data/`: tags, Meshtastic message history and saved
+  chats, through APIs that accept only a fixed file name, an 8-hex-digit node
+  ID or a 8–40 character lowercase chat ID.
+- The Chat runtime (llama-server from an `llm-runtime` pack) is the only
+  program the app runs. Every file in that pack must carry a SHA-256, and
+  all of them are checked before each start. llama-server listens on
+  loopback only and requires a random API key held by the launcher; the
+  browser reaches it only through `/api/llm/chat`, which strips the app's
+  cookie. On Windows a job object ends it with the launcher. Model and
+  runtime files are never served over `/content/`.
 - The update check and install are the only outbound requests, and run only
   when the user asks. Updates must carry an Ed25519 signature from the
   release key (public key in `server/releasekey.go`); files are checked
@@ -155,6 +176,31 @@ Tests: `cd server; go test ./...`
   off, then both off), so tools that toggle those lines can trigger it.
   Connecting from the app on 2.7 still needs a full connect/disconnect test.
 
+## Chat (local AI)
+
+- Built into the app (the **Chat** button, shown when a model pack is
+  installed). It needs two packs: an `llm-runtime` pack with llama.cpp's
+  `llama-server` for the computer's platform, and one or more `llm` model
+  packs. `scripts\add-llm-packs.ps1 -Library <folder>` adds both for Windows.
+- A model pack lists the hardware it needs in `viewer.requirements`, best
+  first: `gpu` (graphics memory), `split` (graphics plus system memory) or
+  `cpu` (system memory). The app picks the largest installed model whose
+  requirements fit, using memory rounded to whole GB and the largest single
+  graphics card, as reported by `llama-server --list-devices`.
+- Opening Chat starts the model; the power button stops it and frees its
+  memory. The whole model is read into memory, so unplugging the drive
+  mid-chat doesn't crash it. The first start on a computer is slow (the
+  graphics driver prepares itself); later starts take seconds.
+- Answers stream in, with the model's thinking folded away. They're shown
+  through a small Markdown renderer that escapes everything first and
+  doesn't create links or load images.
+- Conversations are saved on the drive after each answer, one file per
+  chat, rewritten atomically. They can be reopened or deleted from the list
+  beside the conversation. Long chats are trimmed to the model's context
+  size, oldest messages first.
+- Small models get details wrong; the page says so and points to the
+  library's own sources.
+
 ## Updates and releases
 
 - **Settings → Check for updates** asks GitHub for the latest release;
@@ -181,3 +227,5 @@ in `THIRD_PARTY_NOTICES.md`. To report a security problem, see `SECURITY.md`.
 The launcher, pack catalog, PDFs, ZIM, maps, Meshtastic Messages and in-app
 updates work on Windows; the library, PDFs, ZIM and maps are also verified on
 macOS. Not yet tested: updating on macOS and on an exFAT drive, and Linux.
+Chat works on Windows (Vulkan, tested with an NVIDIA RTX 3090); there are no
+runtime packs for macOS or Linux yet.
