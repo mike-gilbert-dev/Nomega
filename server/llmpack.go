@@ -1,8 +1,13 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
+	"os"
 	"regexp"
 	"sort"
 	"strings"
@@ -173,4 +178,55 @@ func validateLLMRuntime(m *PackManifest) []string {
 		}
 	}
 	return problems
+}
+
+// ---- Helpers for packs that passed validation ----
+
+func unmarshalViewer(m *PackManifest, v any) error {
+	if len(m.Viewer) == 0 {
+		return errors.New("no viewer settings")
+	}
+	return json.Unmarshal(m.Viewer, v)
+}
+
+func modelSettings(m *PackManifest) (LLMModelSettings, error) {
+	var s LLMModelSettings
+	err := unmarshalViewer(m, &s)
+	return s, err
+}
+
+// verifyChecksums hashes every file of an ok pack that declares a sha256 and
+// compares it. Runtime packs declare one for every file (validateLLMRuntime),
+// so this must pass before any of their programs is started.
+func verifyChecksums(p *Pack) error {
+	for _, f := range p.Manifest.Files {
+		if f.SHA256 == "" {
+			continue
+		}
+		abs, ok := p.files[f.Path]
+		if !ok {
+			return fmt.Errorf("%s is missing", f.Path)
+		}
+		sum, err := fileSHA256(abs)
+		if err != nil {
+			return fmt.Errorf("%s can't be read: %v", f.Path, err)
+		}
+		if !strings.EqualFold(sum, f.SHA256) {
+			return fmt.Errorf("%s has changed since the pack was made", f.Path)
+		}
+	}
+	return nil
+}
+
+func fileSHA256(path string) (string, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
 }

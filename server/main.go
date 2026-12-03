@@ -49,6 +49,9 @@ type server struct {
 
 	updates updater
 	restart chan struct{} // the updater signals here once new launchers are in place
+
+	llm   llmProbeCache // hardware and model choice for Chat
+	probe hwProbe       // zero value means the real machine (tests replace it)
 }
 
 func main() {
@@ -224,6 +227,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /api/update/check", s.handleUpdateCheck)
 	mux.HandleFunc("POST /api/update/install", s.handleUpdateInstall)
 	mux.HandleFunc("GET /api/update/status", s.handleUpdateStatus)
+	mux.HandleFunc("GET /api/llm/status", s.handleLLMStatus)
 
 	ui, err := fs.Sub(webFS, "webdist")
 	if err != nil {
@@ -298,6 +302,7 @@ func (s *server) handleRescan(w http.ResponseWriter, r *http.Request) {
 	s.mu.Unlock()
 	// Reopen archives on next use: the drive may have been swapped or reconnected.
 	s.archives.closeAll()
+	s.llm.reset() // packs may have been added, removed or recopied
 	writeJSON(w, lib)
 }
 
