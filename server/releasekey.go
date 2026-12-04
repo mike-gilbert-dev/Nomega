@@ -49,7 +49,7 @@ func verifyReleaseManifest(manifest, sigText []byte, wantVersion string) (*relea
 		return nil, errors.New("the release signature is malformed")
 	}
 	if !ed25519.Verify(releasePublicKey, manifest, sig) {
-		return nil, errors.New("the release signature doesn't match; this update was not published by the Offline Library maintainer")
+		return nil, errors.New("the release signature doesn't match; this update was not published by the Nomega maintainer")
 	}
 
 	var m releaseManifest

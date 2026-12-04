@@ -84,7 +84,7 @@ func verifyCatalog(data, sigText []byte) (*Catalog, error) {
 		return nil, errors.New("the pack list's signature is malformed")
 	}
 	if !ed25519.Verify(releasePublicKey, data, sig) {
-		return nil, errors.New("the pack list's signature doesn't match; it was not published by the Offline Library maintainer")
+		return nil, errors.New("the pack list's signature doesn't match; it was not published by the Nomega maintainer")
 	}
 	return parseCatalog(data)
 }

@@ -76,7 +76,7 @@ func keygen(path string) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
-	content := "# Offline Library release signing key (Ed25519 seed). Keep private; back it up.\n" +
+	content := "# Nomega release signing key (Ed25519 seed). Keep private; back it up.\n" +
 		base64.StdEncoding.EncodeToString(priv.Seed()) + "\n"
 	// O_EXCL: never clobber an existing key, even in a race.
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)

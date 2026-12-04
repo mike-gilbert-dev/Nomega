@@ -220,7 +220,7 @@
       </div>
       <div>
         <h1 class="text-lg font-semibold leading-tight tracking-tight">
-          {lib?.available ? lib.title : 'Offline Library'}
+          {lib?.available ? lib.title : 'Nomega'}
         </h1>
         {#if lib?.available}
           <p class="text-muted-foreground text-sm">{readyCount} of {lib.packs.length} packs ready</p>
@@ -382,7 +382,7 @@
 
     <p class="text-muted-foreground mt-10 text-xs">
       Library folder: <code class="break-all">{lib.root}</code>
-      {#if appVersion}<span class="ml-2">· Offline Library {appVersion}</span>{/if}
+      {#if appVersion}<span class="ml-2">· Nomega {appVersion}</span>{/if}
     </p>
   {/if}
 </main>

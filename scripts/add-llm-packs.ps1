@@ -1,8 +1,8 @@
 # Adds the local-LLM packs to a library: the llama.cpp runtime for Windows
 # (Vulkan build) and a Gemma 4 model. Needs internet.
 #
-#   add-llm-packs.ps1 -Library "F:\Offline Library\Nomega"                     small model (3.1 GB)
-#   add-llm-packs.ps1 -Library "F:\Offline Library\Nomega" -Model gemma-4-26b  large model (17 GB)
+#   add-llm-packs.ps1 -Library "F:\Nomega\Nomega"                     small model (3.1 GB)
+#   add-llm-packs.ps1 -Library "F:\Nomega\Nomega" -Model gemma-4-26b  large model (17 GB)
 #
 # Run it once per model; Chat picks the largest installed model that fits the
 # computer, so keep the small one as the fallback for less capable machines.

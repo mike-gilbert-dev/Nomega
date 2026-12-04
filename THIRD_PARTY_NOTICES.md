@@ -1,6 +1,6 @@
 # Third-party notices
 
-Offline Library is licensed under the GNU General Public License v3.0 (see
+Nomega is licensed under the GNU General Public License v3.0 (see
 `LICENSE`). It includes the following third-party software and assets, each
 under its own license. All of them are compatible with GPL-3.0.
 

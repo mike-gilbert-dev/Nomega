@@ -1,4 +1,4 @@
-# Offline Library
+# Nomega
 
 A portable, offline knowledge library that runs from an external drive.
 A small launcher on the drive starts a local web server bound to `127.0.0.1`

@@ -123,7 +123,7 @@ func main() {
 		openURL = base
 	}
 
-	fmt.Println("Offline Library", version)
+	fmt.Println("Nomega", version)
 	fmt.Println("  Library:", root)
 	fmt.Printf("  Found %d pack(s)%s\n", len(s.lib.Packs), map[bool]string{true: "", false: " (library not available)"}[s.lib.Available])
 	fmt.Println("  Address:", openURL)
@@ -295,7 +295,7 @@ func (s *server) guard(next http.Handler) http.Handler {
 			if err != nil || !tokenEqual(c.Value, s.token) {
 				w.Header().Set("Content-Type", "text/html; charset=utf-8")
 				w.WriteHeader(http.StatusForbidden)
-				fmt.Fprint(w, `<!doctype html><meta charset="utf-8"><title>Offline Library</title><body style="font-family:system-ui;max-width:36rem;margin:4rem auto;padding:0 1rem"><h1>Open the library from its launcher</h1><p>This page needs to be opened by the launcher on the drive (for example <code>nomega-windows.exe</code>). Run it again and it will open a new browser window.</p>`)
+				fmt.Fprint(w, `<!doctype html><meta charset="utf-8"><title>Nomega</title><body style="font-family:system-ui;max-width:36rem;margin:4rem auto;padding:0 1rem"><h1>Open the library from its launcher</h1><p>This page needs to be opened by the launcher on the drive (for example <code>nomega-windows.exe</code>). Run it again and it will open a new browser window.</p>`)
 				return
 			}
 		}

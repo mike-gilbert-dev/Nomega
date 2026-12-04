@@ -2,7 +2,7 @@
 # install from its store.
 #
 #   make-catalog.ps1                                         uses the library on F:
-#   make-catalog.ps1 -Library "E:\Offline Library\Nomega"
+#   make-catalog.ps1 -Library "E:\Nomega\Nomega"
 #
 # 1. Edit catalog/recipes.json (which packs, where each file downloads from).
 # 2. Run this script. It copies titles, versions, sizes and SHA-256 checksums
@@ -14,7 +14,7 @@
 # Signing uses the private key in %USERPROFILE%\.offline-library\release-signing.key
 # (override with -Key), the same key release.ps1 uses. Never commit that key.
 param(
-  [string]$Library = 'F:\Offline Library\Nomega',
+  [string]$Library = 'F:\Nomega\Nomega',
   [string]$Key = (Join-Path $env:USERPROFILE '.offline-library\release-signing.key')
 )
 $ErrorActionPreference = 'Stop'
