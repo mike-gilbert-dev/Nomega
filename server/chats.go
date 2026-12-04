@@ -1,7 +1,7 @@
 package main
 
 // Chat history for the built-in Chat screen. Each conversation is one file,
-// OfflineLibrary/data/chats/<id>.json, so history travels with the drive and
+// Nomega/data/chats/<id>.json, so history travels with the drive and
 // deleting a chat deletes its file. A chat is rewritten whole after each
 // answer, through a temporary file and a rename, so a drive dropping out
 // mid-save leaves the previous version intact.

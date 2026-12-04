@@ -12,7 +12,7 @@ import (
 // downloaded (scripts/fetch-sample-zim.ps1); otherwise they are skipped.
 func sampleArchive(t *testing.T) *Archive {
 	t.Helper()
-	matches, _ := filepath.Glob("../../test-drive/OfflineLibrary/packs/wikipedia-physics/content/*.zim")
+	matches, _ := filepath.Glob("../../test-drive/Nomega/packs/wikipedia-physics/content/*.zim")
 	if len(matches) == 0 {
 		t.Skip("sample ZIM not downloaded")
 	}
@@ -127,7 +127,7 @@ func TestRejectsNonZim(t *testing.T) {
 }
 
 func TestRejectsTruncated(t *testing.T) {
-	matches, _ := filepath.Glob("../../test-drive/OfflineLibrary/packs/wikipedia-physics/content/*.zim")
+	matches, _ := filepath.Glob("../../test-drive/Nomega/packs/wikipedia-physics/content/*.zim")
 	if len(matches) == 0 {
 		t.Skip("sample ZIM not downloaded")
 	}

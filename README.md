@@ -17,12 +17,12 @@ about the library changes.
 
 ```text
 DRIVE/
-  start-windows.exe          ← double-click on Windows
-  start-mac-apple-silicon    ← M1/M2/M3… Macs
-  start-mac-intel
-  start-linux
-  Start Offline Library.command  ← double-click helper for macOS
-  OfflineLibrary/
+  nomega-windows.exe         ← double-click on Windows
+  nomega-mac-apple-silicon   ← M1/M2/M3… Macs
+  nomega-mac-intel
+  nomega-linux
+  Start Nomega.command       ← double-click helper for macOS
+  Nomega/
     library.json             ← lists the packs (authoritative)
     packs/<pack-id>/pack.json
     packs/<pack-id>/content/…
@@ -31,7 +31,7 @@ DRIVE/
     data/tags.json           ← your tags (created on use)
 ```
 
-Updates replace only the `start-*` launchers; `OfflineLibrary/` is never
+Updates replace only the `nomega-*` launchers; `Nomega/` is never
 touched by the updater.
 
 ## Layout
@@ -44,13 +44,13 @@ touched by the updater.
 | `server/zim/` | Pure-Go ZIM reader. It supports format v5 and v6, old and new namespaces, xz and zstd clusters, redirects, and title-prefix search. It reads with random access, so archives are never loaded into memory. |
 | `server/zimserve.go` | Serves ZIM content from a **second origin** (a separate port) so pack scripts can't reach the app API. Also serves the ZIM search and info API. |
 | `scripts/fetch-sample-zim.ps1` | Downloads the sample Wikipedia ZIM (~51 MB) and checks its SHA-256. The file is too large for git, so it's not committed. |
-| `scripts/make-test-drive.mjs` | Generates `test-drive/OfflineLibrary` (sample PDF pack plus a deliberately incomplete maps pack). |
+| `scripts/make-test-drive.mjs` | Generates `test-drive/Nomega` (sample PDF pack plus a deliberately incomplete maps pack). |
 | `web/src/messages/` | Meshtastic Messages: radio connection over Web Serial, conversations, delivery status, history. Uses `@meshtastic/core` with our own serial transport and browser shims (see the comments in those files). |
-| `server/messages.go` | Message history API: append-only JSON Lines per radio in `OfflineLibrary/data/messages/`. |
+| `server/messages.go` | Message history API: append-only JSON Lines per radio in `Nomega/data/messages/`. |
 | `server/llmpack.go` | The `llm` (model) and `llm-runtime` (llama-server) pack formats: validation, and checksum verification of the runtime. |
 | `server/hwprobe*.go` | Reads system memory and the graphics cards llama.cpp can use, and picks the model that fits (`GET /api/llm/status`). |
 | `server/llmrunner.go`, `server/llmproc_*.go` | Starts and stops llama-server and streams chat requests to it (`/api/llm/start`, `/stop`, `/chat`). |
-| `server/chats.go` | Chat history API: one JSON file per conversation in `OfflineLibrary/data/chats/`. |
+| `server/chats.go` | Chat history API: one JSON file per conversation in `Nomega/data/chats/`. |
 | `web/src/chat/` | The Chat page: model state, streaming answers, saved chats, and a small HTML-escaping Markdown renderer. |
 | `scripts/add-llm-packs.ps1` | Adds the llama.cpp runtime (Windows, Vulkan) and the Gemma 4 E2B model to a library, checking pinned SHA-256 checksums. |
 | `server/update*.go`, `server/releasekey.go`, `server/restart_*.go` | In-app updates: release check, signed-manifest verification, download, file swap and restart. |
@@ -65,8 +65,8 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 ```
 
 For a new drive, copy everything in `dist\drive` to the root of the exFAT
-drive. To update a drive that already has packs, copy only the `start-*` files
-and `Start Offline Library.command` (the `OfflineLibrary` folder in `dist\drive`
+drive. To update a drive that already has packs, copy only the `nomega-*` files
+and `Start Nomega.command` (the `Nomega` folder in `dist\drive`
 is a small test library). Requires Go and Node.js; the built launchers and UI
 aren't stored in git.
 
@@ -74,7 +74,7 @@ aren't stored in git.
 
 ```powershell
 # terminal 1: API server against the test library (no token, port 8787)
-cd server; go run . -dev -library ..\test-drive\OfflineLibrary
+cd server; go run . -dev -library ..\test-drive\Nomega
 
 # terminal 2: UI with hot reload
 cd web; npm run dev
@@ -107,7 +107,7 @@ Tests: `cd server; go test ./...`
   the last scan. Paths can't contain `..`, `\` or `:`, or be absolute, and
   symlinks may not escape the pack folder.
 - Packs are opened read-only. The only things written to the library folder
-  are in `OfflineLibrary/data/`: tags, Meshtastic message history and saved
+  are in `Nomega/data/`: tags, Meshtastic message history and saved
   chats, through APIs that accept only a fixed file name, an 8-hex-digit node
   ID or a 8–40 character lowercase chat ID.
 - The Chat runtime (llama-server from an `llm-runtime` pack) is the only
@@ -158,7 +158,7 @@ Tests: `cd server; go test ./...`
 - Selecting several tags shows only packs that have all of them. The **untagged** filter helps you find packs you haven't sorted yet.
 - Tags belong to the user. Add or remove them with **Add tags**/**Edit tags** on a pack's card; rename, merge or delete them in **Settings → Tags**.
 - Tags are lowercased, can be up to 40 characters, and a pack can have up to 30 of them.
-- They're stored in `OfflineLibrary/data/tags.json`, keyed by `packId`, never in `pack.json`. Replacing a pack keeps its tags, and tags for packs that aren't currently listed are kept.
+- They're stored in `Nomega/data/tags.json`, keyed by `packId`, never in `pack.json`. Replacing a pack keeps its tags, and tags for packs that aren't currently listed are kept.
 - The file is rewritten atomically (temp file + rename). If it gets damaged, the app refuses to overwrite it and says so.
 
 ## Messages (Meshtastic)

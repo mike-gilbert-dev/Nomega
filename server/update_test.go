@@ -37,7 +37,7 @@ func fakeGitHub(t *testing.T, status int, body string) {
 			http.NotFound(w, r)
 			return
 		}
-		if !strings.HasPrefix(r.Header.Get("User-Agent"), "offline-library/") {
+		if !strings.HasPrefix(r.Header.Get("User-Agent"), "nomega/") {
 			t.Errorf("missing User-Agent")
 		}
 		w.WriteHeader(status)

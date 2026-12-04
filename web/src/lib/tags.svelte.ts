@@ -1,4 +1,4 @@
-// User tags for packs, stored on the drive in OfflineLibrary/data/tags.json
+// User tags for packs, stored on the drive in Nomega/data/tags.json
 // (see server/tags.go). Shared by the library page and Settings.
 
 export const MAX_TAG_LENGTH = 40;

@@ -107,11 +107,34 @@ func install(t *testing.T, dir string) error {
 	return installRelease(context.Background(), "v0.3.0", dir, "start-windows.exe", func(int64, int64) {}, func() {})
 }
 
+// A drive from before the rename (start-* launchers) updating to a release
+// that carries both the new nomega-* names and copies under the old names.
+// A drive set up after the rename gets no copies under the old names.
+func TestInstallReleaseSkipsOldNamesOnNewDrives(t *testing.T) {
+	newFakeRelease(t, "v0.3.0", map[string][]byte{
+		"nomega-windows.exe": []byte("new windows launcher"),
+		"start-windows.exe":  []byte("new windows launcher"),
+	})
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "nomega-windows.exe"), []byte("old"), 0o755)
+	if err := installRelease(context.Background(), "v0.3.0", dir, "nomega-windows.exe", func(int64, int64) {}, func() {}); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, filepath.Join(dir, "nomega-windows.exe")); got != "new windows launcher" {
+		t.Fatalf("nomega-windows.exe = %q", got)
+	}
+	if got := read(t, filepath.Join(dir, "start-windows.exe")); got != "<missing>" {
+		t.Fatalf("start-windows.exe should not be added to a new drive, got %q", got)
+	}
+}
+
 func TestInstallRelease(t *testing.T) {
 	newFakeRelease(t, "v0.3.0", map[string][]byte{
-		"start-windows.exe": []byte("new windows launcher"),
-		"start-linux":       []byte("new linux launcher"),
-		"start-mac-intel":   []byte("new mac launcher"), // not present before
+		"start-windows.exe":  []byte("new windows launcher"),
+		"start-linux":        []byte("new linux launcher"),
+		"start-mac-intel":    []byte("new mac launcher"), // old name, not on this drive: skipped
+		"nomega-windows.exe": []byte("new windows launcher"),
+		"nomega-mac-intel":   []byte("new mac launcher"), // new name: always installed
 	})
 	dir := installDir(t)
 	if err := install(t, dir); err != nil {
@@ -120,7 +143,9 @@ func TestInstallRelease(t *testing.T) {
 	for name, want := range map[string]string{
 		"start-windows.exe":           "new windows launcher",
 		"start-linux":                 "new linux launcher",
-		"start-mac-intel":             "new mac launcher",
+		"start-mac-intel":             "<missing>",
+		"nomega-windows.exe":          "new windows launcher",
+		"nomega-mac-intel":            "new mac launcher",
 		"start-windows.exe.old":       "old start-windows.exe",
 		"start-linux.old":             "old start-linux",
 		"OfflineLibrary/library.json": `{"packs":[]}`,

@@ -14,7 +14,7 @@ package main
 //     leaves the previous one in place to roll back to.
 //
 // Only plain file names from a signed manifest are ever written, so the
-// OfflineLibrary folder (packs, message history) can't be touched.
+// library folder (packs, message history) can't be touched.
 
 import (
 	"context"
@@ -162,6 +162,16 @@ func installRelease(ctx context.Context, tag, dir, self string, progress func(do
 	}
 	if _, ok := m.Files[self]; !ok {
 		return fmt.Errorf("this release doesn't include %s (was the program renamed?)", self)
+	}
+	// Releases also carry copies under the launchers' old names (start-*),
+	// so drives from before the rename can update. Only replace those where
+	// they already exist, so newer drives don't get extra copies.
+	for name := range m.Files {
+		if strings.HasPrefix(name, "start-") && name != self {
+			if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
+				delete(m.Files, name)
+			}
+		}
 	}
 	var total int64
 	for name, f := range m.Files {
@@ -333,7 +343,7 @@ func cleanupAfterUpdate(dir string) {
 		}
 		for _, e := range entries {
 			n := e.Name()
-			if strings.HasPrefix(n, "start-") && (strings.HasSuffix(n, ".old") || strings.HasSuffix(n, ".download")) {
+			if (strings.HasPrefix(n, "nomega-") || strings.HasPrefix(n, "start-")) && (strings.HasSuffix(n, ".old") || strings.HasSuffix(n, ".download")) {
 				if os.Remove(filepath.Join(dir, n)) != nil {
 					left++
 				}

@@ -1,13 +1,14 @@
 node_modules/
 dist/
 test-drive/**/*.zim
-test-drive/OfflineLibrary/packs/wikipedia-physics/
-test-drive/OfflineLibrary/packs/regional-maps/content/
-test-drive/OfflineLibrary/packs/regional-maps/assets/
+test-drive/Nomega/packs/wikipedia-physics/
+test-drive/Nomega/packs/regional-maps/content/
+test-drive/Nomega/packs/regional-maps/assets/
 tools/
 server/webdist/*
 !server/webdist/.gitkeep
 # Message history written while testing Messages
-test-drive/OfflineLibrary/data/
+test-drive/Nomega/data/
 # Radio config backups contain channel and private encryption keys
 backups/
+docs/

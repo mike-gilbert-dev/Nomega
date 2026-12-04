@@ -57,6 +57,9 @@ type StorePack struct {
 	// version is installed) or "damaged" (installed but incomplete or broken).
 	State            string `json:"state"`
 	InstalledVersion string `json:"installedVersion,omitempty"`
+	InstalledBytes   int64  `json:"installedBytes,omitempty"` // space freed by removing it
+	// Titles of installed packs that need this one (e.g. models need the runtime).
+	NeededBy []string `json:"neededBy"`
 }
 
 type StoreDrive struct {
@@ -128,7 +131,7 @@ func (s *server) storeView() StoreView {
 			PackID: e.PackID, Title: m.Title, Description: m.Description, Category: m.Category,
 			Format: m.Format, Version: m.Version, ContentDate: m.ContentDate, Languages: m.Languages,
 			SizeBytes: e.SizeBytes, Official: e.Official, RunsCode: e.RunsCode, Requires: e.Requires,
-			Source: m.Source, State: "available",
+			Source: m.Source, State: "available", NeededBy: []string{},
 		}
 		if p.Languages == nil {
 			p.Languages = []string{}
@@ -139,6 +142,7 @@ func (s *server) storeView() StoreView {
 		if lib != nil {
 			if have := lib.FindPack(e.PackID); have != nil && have.Manifest != nil {
 				p.InstalledVersion = have.Manifest.Version
+				p.InstalledBytes = have.TotalBytes
 				switch {
 				case have.Status != StatusOK:
 					p.State = "damaged"
@@ -150,6 +154,23 @@ func (s *server) storeView() StoreView {
 			}
 		}
 		view.Packs = append(view.Packs, p)
+	}
+
+	// Which installed packs need which: shown before removing one.
+	index := map[string]int{}
+	for i, p := range view.Packs {
+		index[p.PackID] = i
+	}
+	for _, e := range cat.Packs {
+		i, ok := index[e.PackID]
+		if !ok || view.Packs[i].State == "available" {
+			continue
+		}
+		for _, r := range e.Requires {
+			if j, ok := index[r]; ok {
+				view.Packs[j].NeededBy = append(view.Packs[j].NeededBy, view.Packs[i].Title)
+			}
+		}
 	}
 	return view
 }
@@ -217,7 +238,7 @@ func fetchSmall(ctx context.Context, url string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "offline-library/"+version)
+	req.Header.Set("User-Agent", "nomega/"+version)
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return nil, &fetchError{err: err}

@@ -1,4 +1,4 @@
-// Command server is the Offline Library launcher. It finds the OfflineLibrary
+// Command server is the Nomega launcher. It finds the Nomega library folder
 // folder next to itself, serves the bundled UI and pack content on
 // 127.0.0.1 only, and opens the user's default browser.
 package main
@@ -58,7 +58,7 @@ type server struct {
 }
 
 func main() {
-	libFlag := flag.String("library", "", "path to the OfflineLibrary folder (default: the one next to this program)")
+	libFlag := flag.String("library", "", "path to the library folder (default: the Nomega folder next to this program)")
 	port := flag.Int("port", 0, "port to listen on (default: any free port)")
 	noBrowser := flag.Bool("no-browser", false, "don't open a browser window")
 	dev := flag.Bool("dev", false, "development mode: port 8787, no access token, for use with the Vite dev server")
@@ -184,10 +184,15 @@ func restartArgs(args []string) []string {
 	return append(out, "-restarted")
 }
 
-// resolveLibraryRoot picks the library folder: the -library flag, else an
-// OfflineLibrary folder next to the executable, else one in the current
-// directory. If none has a library.json, it still returns the first candidate
-// so the UI can explain what it was looking for.
+// libraryFolderNames are the library folder names looked for next to the
+// program, newest first ("OfflineLibrary" is the name before the rename).
+var libraryFolderNames = []string{"Nomega", "OfflineLibrary"}
+
+// resolveLibraryRoot picks the library folder: the -library flag, else a
+// Nomega folder next to the executable, else one in the current directory.
+// Drives set up before the rename have an OfflineLibrary folder instead,
+// which is still found. If none has a library.json, it returns the Nomega
+// folder next to the program so the UI can explain what it was looking for.
 func resolveLibraryRoot(flagVal string) (string, error) {
 	if flagVal != "" {
 		return filepath.Abs(flagVal)
@@ -197,10 +202,14 @@ func resolveLibraryRoot(flagVal string) (string, error) {
 		if real, err := filepath.EvalSymlinks(exe); err == nil {
 			exe = real
 		}
-		candidates = append(candidates, filepath.Join(filepath.Dir(exe), "OfflineLibrary"))
+		for _, name := range libraryFolderNames {
+			candidates = append(candidates, filepath.Join(filepath.Dir(exe), name))
+		}
 	}
 	if wd, err := os.Getwd(); err == nil {
-		candidates = append(candidates, filepath.Join(wd, "OfflineLibrary"))
+		for _, name := range libraryFolderNames {
+			candidates = append(candidates, filepath.Join(wd, name))
+		}
 	}
 	for _, c := range candidates {
 		if _, err := os.Stat(filepath.Join(c, "library.json")); err == nil {
@@ -235,6 +244,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("POST /api/store/refresh", s.handleStoreRefresh)
 	mux.HandleFunc("POST /api/store/install", s.handleStoreInstall)
 	mux.HandleFunc("GET /api/store/jobs", s.handleStoreJobs)
+	mux.HandleFunc("POST /api/store/remove", s.handleStoreRemove)
 	mux.HandleFunc("POST /api/store/jobs/{id}/{action}", s.handleStoreJobAction)
 	mux.HandleFunc("GET /api/llm/status", s.handleLLMStatus)
 	mux.HandleFunc("POST /api/llm/start", s.handleLLMStart)
@@ -285,7 +295,7 @@ func (s *server) guard(next http.Handler) http.Handler {
 			if err != nil || !tokenEqual(c.Value, s.token) {
 				w.Header().Set("Content-Type", "text/html; charset=utf-8")
 				w.WriteHeader(http.StatusForbidden)
-				fmt.Fprint(w, `<!doctype html><meta charset="utf-8"><title>Offline Library</title><body style="font-family:system-ui;max-width:36rem;margin:4rem auto;padding:0 1rem"><h1>Open the library from its launcher</h1><p>This page needs to be opened by the launcher on the drive (for example <code>start-windows.exe</code>). Run it again and it will open a new browser window.</p>`)
+				fmt.Fprint(w, `<!doctype html><meta charset="utf-8"><title>Offline Library</title><body style="font-family:system-ui;max-width:36rem;margin:4rem auto;padding:0 1rem"><h1>Open the library from its launcher</h1><p>This page needs to be opened by the launcher on the drive (for example <code>nomega-windows.exe</code>). Run it again and it will open a new browser window.</p>`)
 				return
 			}
 		}

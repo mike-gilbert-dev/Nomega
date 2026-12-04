@@ -4,7 +4,7 @@
 
 Please **don't open a public issue** for security problems. Report them
 privately through GitHub's
-[private vulnerability reporting](https://github.com/mike-gilbert-dev/offline-library/security/advisories/new)
+[private vulnerability reporting](https://github.com/mike-gilbert-dev/nomega/security/advisories/new)
 (the **Security** tab → **Report a vulnerability**).
 
 Include what you found, how to reproduce it, and which version you tested

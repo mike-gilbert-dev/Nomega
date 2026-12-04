@@ -1,4 +1,4 @@
-// Generates test-drive/OfflineLibrary: a tiny sample library for development.
+// Generates test-drive/Nomega: a tiny sample library for development.
 // Safe to re-run; it overwrites only the files it creates.
 //
 //   practical-manuals  -> a real (generated) PDF: should show "Ready"
@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'nod
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'test-drive', 'OfflineLibrary');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'test-drive', 'Nomega');
 
 function write(rel, data) {
   const p = join(root, rel);

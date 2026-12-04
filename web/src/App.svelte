@@ -17,7 +17,7 @@
   import MailIcon from '@lucide/svelte/icons/mail';
   import BotIcon from '@lucide/svelte/icons/bot';
   import SettingsIcon from '@lucide/svelte/icons/settings';
-  import PackagePlusIcon from '@lucide/svelte/icons/package-plus';
+  import BoxesIcon from '@lucide/svelte/icons/boxes';
   import SearchIcon from '@lucide/svelte/icons/search';
   import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
@@ -234,7 +234,7 @@
         </Button>
       {/if}
       <Button variant="outline" href="#/store">
-        <PackagePlusIcon data-icon="inline-start" /> Get packs
+        <BoxesIcon data-icon="inline-start" /> Manage packs
       </Button>
       <Button variant="outline" href="#/messages">
         <MailIcon data-icon="inline-start" /> Messages
@@ -256,7 +256,7 @@
       <ServerOffIcon />
       <Alert.Title>The library program has stopped</Alert.Title>
       <Alert.Description>
-        Run the launcher on the drive again (for example <code>start-windows.exe</code>). It will open a new browser window.
+        Run the launcher on the drive again (for example <code>nomega-windows.exe</code>). It will open a new browser window.
       </Alert.Description>
     </Alert.Root>
   {:else if loadError}

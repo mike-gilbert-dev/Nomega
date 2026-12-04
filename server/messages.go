@@ -1,7 +1,7 @@
 package main
 
 // Message history for the built-in Messages screen. Each radio gets an
-// append-only JSON Lines file in OfflineLibrary/data/messages/<node id>.jsonl,
+// append-only JSON Lines file in Nomega/data/messages/<node id>.jsonl,
 // so history travels with the drive. Lines are written whole and never
 // rewritten: if the drive drops out mid-write, at most the last line is lost,
 // and readers skip any line that doesn't parse.

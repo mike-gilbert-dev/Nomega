@@ -50,17 +50,20 @@ $embedded = [regex]::Match((Get-Content -Raw (Join-Path $root 'server\releasekey
 if ($LASTEXITCODE) { throw 'release.json does not verify against the public key in server/releasekey.go' }
 
 # 3. Zip for manual installs.
-$launchers = Get-ChildItem $dist -File | Where-Object { $_.Name -like 'start-*' -or $_.Name -like '*.command' }
-$zip = Join-Path $root "dist\offline-library-$Version.zip"
+$launchers = Get-ChildItem $dist -File | Where-Object { $_.Name -like 'nomega-*' -or $_.Name -like '*.command' }
+$zip = Join-Path $root "dist\nomega-$Version.zip"
 Remove-Item $zip -ErrorAction SilentlyContinue
 Compress-Archive -Path (@($launchers.FullName) + (Join-Path $dist 'SHA256SUMS.txt')) -DestinationPath $zip
 
-# Release assets: the zip, each launcher (the updater downloads these by
+# Release assets (the last group: the same launchers under their old names,
+# so drives on v0.3.0 and earlier can still update; see build.ps1): the zip,
+# each launcher (the updater downloads these by
 # name), checksums, and the signed manifest. GitHub turns spaces in asset
 # names into dots, so the .command helper ships inside the zip, and the
 # updater maps names through release.json.
 $assets = @($zip) + @($launchers | Where-Object { $_.Name -notlike '* *' } | ForEach-Object FullName) +
-  @('SHA256SUMS.txt', 'release.json', 'release.json.sig' | ForEach-Object { Join-Path $dist $_ })
+  @('SHA256SUMS.txt', 'release.json', 'release.json.sig' | ForEach-Object { Join-Path $dist $_ }) +
+  @(Get-ChildItem (Join-Path $root 'dist\legacy') -File | ForEach-Object FullName)
 Write-Host ''
 Write-Host "Release $Version is ready:"
 $assets | ForEach-Object { '  {0,-45} {1,8:N1} MB' -f (Split-Path $_ -Leaf), ((Get-Item $_).Length / 1MB) }
@@ -74,9 +77,9 @@ if (-not $Publish) {
 # 4. Tag, push and publish.
 Push-Location $root
 try {
-  git tag -a $Version -m "Offline Library $Version"
+  git tag -a $Version -m "Nomega $Version"
   git push origin main
   git push origin $Version
-  gh release create $Version --title "Offline Library $Version" --notes-file $Notes @assets
+  gh release create $Version --title "Nomega $Version" --notes-file $Notes @assets
   if ($LASTEXITCODE) { throw 'gh release create failed' }
 } finally { Pop-Location }

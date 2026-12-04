@@ -1,7 +1,7 @@
 // Command catalogbuild writes catalog/catalog.json, the list of official
 // packs the app can install.
 //
-//	catalogbuild -library "F:\Offline Library\OfflineLibrary" -recipes ../catalog/recipes.json -out ../catalog/catalog.json
+//	catalogbuild -library "F:\Offline Library\Nomega" -recipes ../catalog/recipes.json -out ../catalog/catalog.json
 //
 // recipes.json is the hand-edited part: which packs are in the store, where
 // each file downloads from, and what each pack requires. Everything else
@@ -76,7 +76,7 @@ type catalog struct {
 }
 
 func main() {
-	library := flag.String("library", "", "OfflineLibrary folder that holds checked copies of the packs")
+	library := flag.String("library", "", "library folder that holds checked copies of the packs")
 	recipesPath := flag.String("recipes", "../catalog/recipes.json", "recipes file")
 	out := flag.String("out", "../catalog/catalog.json", "catalogue to write")
 	flag.Parse()

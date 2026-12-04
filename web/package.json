@@ -1,5 +1,5 @@
 {
-  "name": "offline-library-web",
+  "name": "nomega-web",
   "private": true,
   "type": "module",
   "scripts": {

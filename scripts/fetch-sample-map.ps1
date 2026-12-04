@@ -14,7 +14,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$pack = Join-Path $root 'test-drive\OfflineLibrary\packs\regional-maps'
+$pack = Join-Path $root 'test-drive\Nomega\packs\regional-maps'
 $pmtiles = Join-Path $root 'tools\pmtiles\pmtiles.exe'
 if (-not (Test-Path $pmtiles)) { throw "pmtiles CLI not found at $pmtiles" }
 

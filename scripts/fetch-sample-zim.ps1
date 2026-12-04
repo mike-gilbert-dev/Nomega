@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $name = 'wikipedia_en_physics_mini_2026-10.zim'   # ~51 MB
 $url  = "https://download.kiwix.org/zim/wikipedia/$name"
-$dir  = Join-Path $root 'test-drive\OfflineLibrary\packs\wikipedia-physics\content'
+$dir  = Join-Path $root 'test-drive\Nomega\packs\wikipedia-physics\content'
 $dest = Join-Path $dir $name
 
 New-Item -ItemType Directory -Force $dir | Out-Null

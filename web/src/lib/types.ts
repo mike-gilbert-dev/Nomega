@@ -93,6 +93,8 @@ export interface StorePack {
   source: { name: string; url: string; license: string; attribution: string };
   state: StoreState;
   installedVersion?: string;
+  installedBytes?: number;
+  neededBy: string[];
 }
 
 export interface StoreView {

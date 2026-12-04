@@ -5,7 +5,7 @@ package main
 //
 // One pack downloads at a time, in the background, straight onto the drive:
 //
-//  1. Files go to OfflineLibrary/.incoming/<packId>/, each as "<path>.part"
+//  1. Files go to Nomega/.incoming/<packId>/, each as "<path>.part"
 //     until it is complete. Downloads resume with HTTP range requests, try
 //     each mirror in turn, and retry after dropped connections or stalls.
 //  2. Every file is checked against the size and SHA-256 in the signed pack
@@ -620,7 +620,7 @@ func fetchOnce(ctx context.Context, url, part string, size int64, sum, label str
 		if err != nil {
 			return err
 		}
-		req.Header.Set("User-Agent", "offline-library/"+version)
+		req.Header.Set("User-Agent", "nomega/"+version)
 		if have > 0 {
 			req.Header.Set("Range", fmt.Sprintf("bytes=%d-", have))
 		}
@@ -833,6 +833,15 @@ func (s *server) installDownloadedPack(e *CatalogEntry, dir string) error {
 	newRel := "packs/" + e.PackID + "/pack.json"
 	target := filepath.Join(s.root, "packs", e.PackID)
 
+	// An older copy may be open (a ZIM being read, Chat running); Windows
+	// won't move its folder until it's closed.
+	s.mu.RLock()
+	have := s.lib.FindPack(e.PackID)
+	s.mu.RUnlock()
+	if have != nil {
+		s.releasePack(have)
+	}
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -895,9 +904,32 @@ func (s *server) installDownloadedPack(e *CatalogEntry, dir string) error {
 	return nil
 }
 
-// addToLibraryJSON lists newRel in library.json (replacing oldRel, if
+// addToLibraryJSON lists newRel in library.json (in place of oldRel, if
 // given), after saving a backup to library.json.bak.
 func (s *server) addToLibraryJSON(newRel, oldRel string) error {
+	return s.editLibraryPacks(func(packs []string) []string {
+		out := make([]string, 0, len(packs)+1)
+		added := false
+		for _, p := range packs {
+			if p == newRel || (oldRel != "" && p == oldRel) {
+				if !added {
+					out = append(out, newRel)
+					added = true
+				}
+				continue
+			}
+			out = append(out, p)
+		}
+		if !added {
+			out = append(out, newRel)
+		}
+		return out
+	})
+}
+
+// editLibraryPacks rewrites library.json's pack list with edit, keeping its
+// other fields, after saving the current file to library.json.bak.
+func (s *server) editLibraryPacks(edit func([]string) []string) error {
 	path := filepath.Join(s.root, "library.json")
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -913,23 +945,7 @@ func (s *server) addToLibraryJSON(newRel, oldRel string) error {
 			return fmt.Errorf("library.json can't be read: %w", err)
 		}
 	}
-	out := make([]string, 0, len(packs)+1)
-	added := false
-	for _, p := range packs {
-		switch {
-		case p == newRel || (oldRel != "" && p == oldRel):
-			if !added {
-				out = append(out, newRel)
-				added = true
-			}
-		default:
-			out = append(out, p)
-		}
-	}
-	if !added {
-		out = append(out, newRel)
-	}
-	raw, err := json.Marshal(out)
+	raw, err := json.Marshal(edit(packs))
 	if err != nil {
 		return err
 	}

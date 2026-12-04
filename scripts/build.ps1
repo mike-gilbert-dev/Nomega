@@ -1,15 +1,16 @@
 # Builds the UI, cross-compiles the launchers, and assembles dist/drive:
 #
 #   dist/drive/
-#     start-windows.exe
-#     start-mac-apple-silicon
-#     start-mac-intel
-#     start-linux
-#     OfflineLibrary/        (copy of test-drive/OfflineLibrary)
+#     nomega-windows.exe
+#     nomega-mac-apple-silicon
+#     nomega-mac-intel
+#     nomega-linux
+#     Start Nomega.command   (double-click helper for macOS)
+#     Nomega/                (copy of test-drive/Nomega)
 #     SHA256SUMS.txt         (checksums of the launchers, for releases/updates)
 #
 # Copy the contents of dist/drive to the root of the external drive
-# (only the start-* files when updating a drive that already has packs).
+# (only the nomega-* files when updating a drive that already has packs).
 #
 #   build.ps1                    development build, reports version "dev"
 #   build.ps1 -Version v0.2.0    release build
@@ -42,10 +43,10 @@ if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
 New-Item -ItemType Directory -Force $dist | Out-Null
 
 $targets = @(
-  @{ os = 'windows'; arch = 'amd64'; name = 'start-windows.exe' },
-  @{ os = 'darwin';  arch = 'arm64'; name = 'start-mac-apple-silicon' },
-  @{ os = 'darwin';  arch = 'amd64'; name = 'start-mac-intel' },
-  @{ os = 'linux';   arch = 'amd64'; name = 'start-linux' }
+  @{ os = 'windows'; arch = 'amd64'; name = 'nomega-windows.exe';       legacy = 'start-windows.exe' },
+  @{ os = 'darwin';  arch = 'arm64'; name = 'nomega-mac-apple-silicon'; legacy = 'start-mac-apple-silicon' },
+  @{ os = 'darwin';  arch = 'amd64'; name = 'nomega-mac-intel';         legacy = 'start-mac-intel' },
+  @{ os = 'linux';   arch = 'amd64'; name = 'nomega-linux';             legacy = 'start-linux' }
 )
 
 $saved = @{ GOOS = $env:GOOS; GOARCH = $env:GOARCH; CGO_ENABLED = $env:CGO_ENABLED }
@@ -79,15 +80,29 @@ if ($Version -ne 'dev') {
   $files = [ordered]@{}
   # Launchers only: the .command helper ships in the zip (GitHub renames
   # asset names containing spaces, so the updater couldn't fetch it by name).
-  Get-ChildItem $dist -File -Filter 'start-*' | Sort-Object Name | ForEach-Object {
+  Get-ChildItem $dist -File -Filter 'nomega-*' | Sort-Object Name | ForEach-Object {
     $files[$_.Name] = [ordered]@{ sha256 = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower(); size = $_.Length }
+  }
+
+  # Transition from the old launcher names (v0.3.0 and earlier were start-*).
+  # An old launcher only updates if its own name is in release.json, so
+  # releases also carry the same programs under the old names, in
+  # dist\legacy (release assets only, not part of the drive layout).
+  # Drop this once old drives have been updated.
+  $legacyDir = Join-Path $root 'dist\legacy'
+  if (Test-Path $legacyDir) { Remove-Item -Recurse -Force $legacyDir }
+  New-Item -ItemType Directory -Force $legacyDir | Out-Null
+  foreach ($t in $targets) {
+    $copy = Join-Path $legacyDir $t.legacy
+    Copy-Item (Join-Path $dist $t.name) $copy
+    $files[$t.legacy] = [ordered]@{ sha256 = (Get-FileHash -Algorithm SHA256 $copy).Hash.ToLower(); size = (Get-Item $copy).Length }
   }
   $manifest = [ordered]@{ schema = 1; version = $Version; files = $files } | ConvertTo-Json -Depth 4 -Compress
   [IO.File]::WriteAllText((Join-Path $dist 'release.json'), $manifest + "`n")  # UTF-8, no BOM
 }
 
 Write-Host '== Copying test library'
-Copy-Item -Recurse (Join-Path $root 'test-drive\OfflineLibrary') (Join-Path $dist 'OfflineLibrary')
+Copy-Item -Recurse (Join-Path $root 'test-drive\Nomega') (Join-Path $dist 'Nomega')
 
 Write-Host ''
 Write-Host "Done ($Version). Drive layout is in $dist"

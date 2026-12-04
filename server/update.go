@@ -25,7 +25,7 @@ import (
 	"time"
 )
 
-const updateRepo = "mike-gilbert-dev/offline-library"
+const updateRepo = "mike-gilbert-dev/nomega"
 
 // githubAPI is a variable so tests can point it at a fake server.
 var githubAPI = "https://api.github.com"
@@ -131,7 +131,7 @@ func githubRequest(ctx context.Context, url, accept string) (*http.Request, erro
 	}
 	req.Header.Set("Accept", accept)
 	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
-	req.Header.Set("User-Agent", "offline-library/"+version)
+	req.Header.Set("User-Agent", "nomega/"+version)
 	if tok := githubToken(ctx); tok != "" {
 		// Go drops this header if GitHub redirects the download to another
 		// host (asset storage), so the token only ever goes to GitHub.

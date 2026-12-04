@@ -27,6 +27,7 @@
   import PauseIcon from '@lucide/svelte/icons/pause';
   import PlayIcon from '@lucide/svelte/icons/play';
   import RotateCcwIcon from '@lucide/svelte/icons/rotate-ccw';
+  import Trash2Icon from '@lucide/svelte/icons/trash-2';
 
   let view = $state<StoreView | null>(null);
   let loadError = $state('');
@@ -226,8 +227,45 @@
     };
   });
 
+  // ---- Removing ----
+  let removing = $state<StorePack | null>(null);
+  let removeBusy = $state(false);
+  let removeError = $state('');
+  let notice = $state('');
+
+  function askRemove(p: StorePack) {
+    removing = p;
+    removeError = '';
+  }
+
+  async function confirmRemove() {
+    if (!removing) return;
+    removeBusy = true;
+    removeError = '';
+    try {
+      const res = await fetch('/api/store/remove', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        // The panel already showed which packs need this one.
+        body: JSON.stringify({ packId: removing.packId, force: true }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error ?? `${res.status} ${res.statusText}`);
+      const { message, ...rest } = body;
+      view = rest;
+      notice = message ?? `${removing.title} was removed from the library.`;
+      removing = null;
+    } catch (e) {
+      removeError = e instanceof Error ? e.message : String(e);
+    } finally {
+      removeBusy = false;
+    }
+  }
+
   function onKey(e: KeyboardEvent) {
-    if (e.key === 'Escape' && selected) selected = null;
+    if (e.key !== 'Escape') return;
+    if (selected) selected = null;
+    else if (removing && !removeBusy) removing = null;
   }
 </script>
 
@@ -239,7 +277,7 @@
       <Button variant="ghost" size="icon" href="#/" aria-label="Back to library">
         <ArrowLeftIcon />
       </Button>
-      <h1 class="text-lg font-semibold tracking-tight">Get packs</h1>
+      <h1 class="text-lg font-semibold tracking-tight">Manage packs</h1>
     </div>
     <Button variant="outline" onclick={checkForPacks} disabled={checking}>
       <RefreshCwIcon data-icon="inline-start" class={checking ? 'animate-spin' : ''} />
@@ -292,6 +330,16 @@
           <p>{checkError}</p>
           {#if view.hasCatalog}<p class="mt-1">The packs below are from the last successful check.</p>{/if}
         </Alert.Description>
+      </Alert.Root>
+    {/if}
+
+    {#if notice}
+      <Alert.Root class="mb-6">
+        <CircleCheckIcon />
+        <Alert.Title class="flex items-center justify-between gap-2">
+          {notice}
+          <Button variant="ghost" size="icon" class="-my-2 size-7" onclick={() => (notice = '')} aria-label="Dismiss"><XIcon /></Button>
+        </Alert.Title>
       </Alert.Root>
     {/if}
 
@@ -460,17 +508,26 @@
                 {p.source.name || 'Unknown source'}{#if p.source.license}&nbsp;· {p.source.license}{/if}
               </p>
               {#if p.state === 'installed'}
-                <span class="text-muted-foreground shrink-0 text-xs">Installed</span>
+                <Button size="sm" variant="ghost" class="text-muted-foreground shrink-0" onclick={() => askRemove(p)}>
+                  <Trash2Icon data-icon="inline-start" /> Remove
+                </Button>
               {:else if jobFor(p.packId) && jobFor(p.packId)?.state !== 'done' && jobFor(p.packId)?.state !== 'failed'}
                 {@const job = jobFor(p.packId)!}
                 <span class="text-muted-foreground shrink-0 text-xs tabular-nums">
                   {job.state === 'downloading' && job.total ? `Downloading ${Math.floor((job.done / job.total) * 100)}%` : jobLabels[job.state]}
                 </span>
               {:else}
-                <Button size="sm" class="shrink-0" onclick={() => ((selected = p), (installError = ''))}>
-                  <DownloadIcon data-icon="inline-start" />
-                  {p.state === 'update' ? 'Update' : p.state === 'damaged' ? 'Repair' : 'Install'}
-                </Button>
+                <div class="flex shrink-0 gap-1">
+                  {#if p.state === 'update' || p.state === 'damaged'}
+                    <Button size="icon-sm" variant="ghost" class="text-muted-foreground" onclick={() => askRemove(p)} aria-label="Remove {p.title}" title="Remove">
+                      <Trash2Icon />
+                    </Button>
+                  {/if}
+                  <Button size="sm" onclick={() => ((selected = p), (installError = ''))}>
+                    <DownloadIcon data-icon="inline-start" />
+                    {p.state === 'update' ? 'Update' : p.state === 'damaged' ? 'Repair' : 'Install'}
+                  </Button>
+                </div>
               {/if}
             </Card.Footer>
           </Card.Root>
@@ -558,6 +615,43 @@
         <Button variant="outline" onclick={() => (selected = null)}>Cancel</Button>
         <Button onclick={startInstall} disabled={installing || !plan.fits}>
           <DownloadIcon data-icon="inline-start" /> {installing ? 'Starting…' : `Download ${formatBytes(plan.total)}`}
+        </Button>
+      </div>
+    </div>
+  </div>
+{/if}
+
+{#if removing}
+  <div class="fixed inset-0 z-20 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="presentation" onclick={(e) => e.target === e.currentTarget && !removeBusy && (removing = null)}>
+    <div class="bg-background w-full max-w-md rounded-xl border p-6 shadow-lg" role="alertdialog" aria-modal="true" aria-labelledby="remove-title">
+      <h2 id="remove-title" class="text-lg font-semibold leading-tight">Remove {removing.title}?</h2>
+      <p class="text-muted-foreground mt-2 text-sm">
+        Its files are deleted from the drive{#if removing.installedBytes}, freeing {formatBytes(removing.installedBytes)}{/if}.
+        You can download it again from here later.
+      </p>
+
+      {#if removing.neededBy.length}
+        <Alert.Root variant="destructive" class="mt-4">
+          <TriangleAlertIcon />
+          <Alert.Title>Other packs need this one</Alert.Title>
+          <Alert.Description>
+            {removing.neededBy.join(', ')} won't work without it{#if removing.format === 'llm-runtime'}: Chat stops working until it's installed again{/if}.
+          </Alert.Description>
+        </Alert.Root>
+      {/if}
+
+      {#if removeError}
+        <Alert.Root variant="destructive" class="mt-4">
+          <CircleAlertIcon />
+          <Alert.Title>Couldn't remove it</Alert.Title>
+          <Alert.Description>{removeError}</Alert.Description>
+        </Alert.Root>
+      {/if}
+
+      <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <Button variant="outline" onclick={() => (removing = null)} disabled={removeBusy}>Keep it</Button>
+        <Button variant="destructive" onclick={confirmRemove} disabled={removeBusy}>
+          <Trash2Icon data-icon="inline-start" /> {removeBusy ? 'Removing…' : 'Remove'}
         </Button>
       </div>
     </div>

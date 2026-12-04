@@ -1,7 +1,7 @@
 package main
 
 // User tags for packs. Tags belong to the person using the drive, not to the
-// packs, so they live in OfflineLibrary/data/tags.json rather than in
+// packs, so they live in Nomega/data/tags.json rather than in
 // pack.json: replacing or re-downloading a pack keeps its tags, and pack
 // manifests stay untouched.
 //
@@ -128,7 +128,7 @@ func (s *server) saveTags(tf tagsFile) error {
 // tagsError writes a user-facing error for a failed load or save.
 func tagsError(w http.ResponseWriter, err error) {
 	if errors.Is(err, errTagsDamaged) {
-		http.Error(w, "The tags file on the drive (OfflineLibrary/data/tags.json) is damaged, so tags can't be changed. Fix or delete that file, then try again.", http.StatusConflict)
+		http.Error(w, "The tags file on the drive (Nomega/data/tags.json) is damaged, so tags can't be changed. Fix or delete that file, then try again.", http.StatusConflict)
 		return
 	}
 	http.Error(w, "Tags can't be saved to the drive right now. Check that the drive is connected.", http.StatusServiceUnavailable)
