@@ -17,11 +17,13 @@
   import MailIcon from '@lucide/svelte/icons/mail';
   import BotIcon from '@lucide/svelte/icons/bot';
   import SettingsIcon from '@lucide/svelte/icons/settings';
+  import PackagePlusIcon from '@lucide/svelte/icons/package-plus';
   import SearchIcon from '@lucide/svelte/icons/search';
   import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
   import XIcon from '@lucide/svelte/icons/x';
   import Settings from './Settings.svelte';
+  import Store from './Store.svelte';
 
   let lib = $state<Library | null>(null);
   let loadError = $state('');
@@ -86,6 +88,8 @@
       // The viewer rewrites the article path with replaceState (no event);
       // only react when switching between library and a different pack.
       const next = location.hash;
+      // Packs may have been installed from the store: show them on the way back.
+      if (hash.startsWith('#/store') && !next.startsWith('#/store')) refresh(true);
       const pack = (h: string) => /^#\/pack\/([^/]+)/.exec(h)?.[1] ?? '';
       if (pack(next) !== pack(hash) || !next.startsWith('#/pack/')) hash = next;
     };
@@ -193,6 +197,8 @@
   {/await}
 {:else if hash.startsWith('#/settings')}
   <Settings />
+{:else if hash.startsWith('#/store')}
+  <Store />
 {:else if route && viewerPack && contentOrigin && !serverDown && lib?.available}
   {#key route.packId}
     {#if viewerPack.manifest?.format === 'pmtiles'}
@@ -227,6 +233,9 @@
           <BotIcon data-icon="inline-start" /> Chat
         </Button>
       {/if}
+      <Button variant="outline" href="#/store">
+        <PackagePlusIcon data-icon="inline-start" /> Get packs
+      </Button>
       <Button variant="outline" href="#/messages">
         <MailIcon data-icon="inline-start" /> Messages
       </Button>

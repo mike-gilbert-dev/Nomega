@@ -72,3 +72,47 @@ export interface Library {
   packs: Pack[];
   scannedAt: string;
 }
+
+// ---- Store (server/store.go) ----
+
+export type StoreState = 'available' | 'installed' | 'update' | 'damaged';
+
+export interface StorePack {
+  packId: string;
+  title: string;
+  description: string;
+  category: string;
+  format: string;
+  version: string;
+  contentDate: string;
+  languages: string[];
+  sizeBytes: number;
+  official: boolean;
+  runsCode: boolean;
+  requires: string[];
+  source: { name: string; url: string; license: string; attribution: string };
+  state: StoreState;
+  installedVersion?: string;
+}
+
+export interface StoreView {
+  hasCatalog: boolean;
+  updated?: string;
+  checkedAt?: string;
+  problem?: string;
+  packs: StorePack[];
+  drive: { known: boolean; freeBytes: number; totalBytes: number; spareBytes: number };
+}
+
+export type StoreJobState = 'queued' | 'downloading' | 'checking' | 'installing' | 'paused' | 'failed' | 'done';
+
+export interface StoreJob {
+  packId: string;
+  title: string;
+  state: StoreJobState;
+  done: number;
+  total: number;
+  speed: number;
+  detail?: string;
+  error?: string;
+}

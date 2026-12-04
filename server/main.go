@@ -53,6 +53,8 @@ type server struct {
 	llm    llmProbeCache // hardware and model choice for Chat
 	probe  hwProbe       // zero value means the real machine (tests replace it)
 	runner llmRunner     // the running llama-server, if Chat has been started
+
+	store storeManager // pack downloads from the Store page
 }
 
 func main() {
@@ -229,6 +231,11 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /api/update/check", s.handleUpdateCheck)
 	mux.HandleFunc("POST /api/update/install", s.handleUpdateInstall)
 	mux.HandleFunc("GET /api/update/status", s.handleUpdateStatus)
+	mux.HandleFunc("GET /api/store", s.handleStore)
+	mux.HandleFunc("POST /api/store/refresh", s.handleStoreRefresh)
+	mux.HandleFunc("POST /api/store/install", s.handleStoreInstall)
+	mux.HandleFunc("GET /api/store/jobs", s.handleStoreJobs)
+	mux.HandleFunc("POST /api/store/jobs/{id}/{action}", s.handleStoreJobAction)
 	mux.HandleFunc("GET /api/llm/status", s.handleLLMStatus)
 	mux.HandleFunc("POST /api/llm/start", s.handleLLMStart)
 	mux.HandleFunc("POST /api/llm/stop", s.handleLLMStop)
