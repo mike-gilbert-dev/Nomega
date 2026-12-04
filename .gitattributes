@@ -6,3 +6,6 @@ test-drive/** -text
 # macOS/Linux shell scripts must keep LF line endings.
 *.command text eol=lf
 *.sh text eol=lf
+# The pack catalogue is signed byte for byte.
+catalog/catalog.json -text
+catalog/catalog.json.sig -text

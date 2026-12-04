@@ -1,0 +1,666 @@
+{
+  "catalogVersion": 1,
+  "updated": "2026-12-04",
+  "packs": [
+    {
+      "packId": "wikipedia-en",
+      "official": true,
+      "runsCode": false,
+      "requires": [],
+      "sizeBytes": 127418087648,
+      "manifest": {
+        "schemaVersion": 1,
+        "packId": "wikipedia-en",
+        "title": "Wikipedia (English, full)",
+        "description": "Full English Wikipedia articles and images (Kiwix \"maxi\" edition).",
+        "category": "encyclopedia",
+        "format": "zim",
+        "version": "2026-08",
+        "languages": [
+          "en"
+        ],
+        "contentDate": "2026-09-08",
+        "entrypoint": "content/wikipedia_en_all_maxi_2026-08.zim",
+        "files": [
+          {
+            "path": "content/wikipedia_en_all_maxi_2026-08.zim",
+            "sizeBytes": 127418087648,
+            "sha256": "34162d18b9f96f494eac48a73a309c72e0bc95d85f76be405d0f5de795854aa6"
+          }
+        ],
+        "source": {
+          "name": "Wikipedia, packaged by Kiwix / openZIM",
+          "url": "https://download.kiwix.org/zim/wikipedia/wikipedia_en_all_maxi_2026-08.zim",
+          "license": "CC BY-SA 4.0",
+          "attribution": "Text and media from Wikipedia contributors"
+        }
+      },
+      "downloads": [
+        {
+          "path": "content/wikipedia_en_all_maxi_2026-08.zim",
+          "urls": [
+            "https://download.kiwix.org/zim/wikipedia/wikipedia_en_all_maxi_2026-08.zim"
+          ]
+        }
+      ]
+    },
+    {
+      "packId": "wikimed-en",
+      "official": true,
+      "runsCode": false,
+      "requires": [],
+      "sizeBytes": 1864210320,
+      "manifest": {
+        "schemaVersion": 1,
+        "packId": "wikimed-en",
+        "title": "WikiMed (English)",
+        "description": "Medical articles from English Wikipedia, curated by WikiProject Medicine (Kiwix \"maxi\" edition, with images).",
+        "category": "medical",
+        "format": "zim",
+        "version": "2026-10",
+        "languages": [
+          "en"
+        ],
+        "contentDate": "2026-10",
+        "entrypoint": "content/wikipedia_en_medicine_maxi_2026-10.zim",
+        "files": [
+          {
+            "path": "content/wikipedia_en_medicine_maxi_2026-10.zim",
+            "sizeBytes": 1864210320,
+            "sha256": "9a1570f2f346aa18694ee520e0483f19b7447f69e0970e2f727c53ccf0dcc7d6"
+          }
+        ],
+        "source": {
+          "name": "Wikipedia, packaged by Kiwix / openZIM",
+          "url": "https://download.kiwix.org/zim/wikipedia/wikipedia_en_medicine_maxi_2026-10.zim",
+          "license": "CC BY-SA 4.0",
+          "attribution": "Text and media from Wikipedia contributors"
+        }
+      },
+      "downloads": [
+        {
+          "path": "content/wikipedia_en_medicine_maxi_2026-10.zim",
+          "urls": [
+            "https://download.kiwix.org/zim/wikipedia/wikipedia_en_medicine_maxi_2026-10.zim"
+          ]
+        }
+      ]
+    },
+    {
+      "packId": "gutenberg-en-military-science",
+      "official": true,
+      "runsCode": false,
+      "requires": [],
+      "sizeBytes": 1288016430,
+      "manifest": {
+        "schemaVersion": 1,
+        "packId": "gutenberg-en-military-science",
+        "title": "Project Gutenberg: Military Science (English)",
+        "description": "Public-domain English books from Project Gutenberg classified under Library of Congress class U (Military Science): military history, tactics, strategy, drill and training manuals, fortification, and related works.",
+        "category": "books",
+        "format": "zim",
+        "version": "2026-03",
+        "languages": [
+          "en"
+        ],
+        "contentDate": "2026-03",
+        "entrypoint": "content/gutenberg_en_lcc-u_2026-03.zim",
+        "files": [
+          {
+            "path": "content/gutenberg_en_lcc-u_2026-03.zim",
+            "sizeBytes": 1288016430,
+            "sha256": "c3ce508358e9465b5864f8dc986de987c40801b4f4369014702b4424bdc865d2"
+          }
+        ],
+        "source": {
+          "name": "Project Gutenberg, packaged by Kiwix / openZIM",
+          "url": "https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-u_2026-03.zim",
+          "license": "Public domain in the USA (Project Gutenberg license)",
+          "attribution": "Project Gutenberg volunteers"
+        }
+      },
+      "downloads": [
+        {
+          "path": "content/gutenberg_en_lcc-u_2026-03.zim",
+          "urls": [
+            "https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-u_2026-03.zim"
+          ]
+        }
+      ]
+    },
+    {
+      "packId": "gutenberg-en-technology",
+      "official": true,
+      "runsCode": false,
+      "requires": [],
+      "sizeBytes": 13154803470,
+      "manifest": {
+        "schemaVersion": 1,
+        "packId": "gutenberg-en-technology",
+        "title": "Project Gutenberg: Technology, Engineering & Crafts (English)",
+        "description": "Public-domain English books from Project Gutenberg classified under Library of Congress class T (Technology): engineering, building construction, mechanical and electrical engineering, mining, manufactures, handicrafts and trades, and home economics.",
+        "category": "books",
+        "format": "zim",
+        "version": "2026-03",
+        "languages": [
+          "en"
+        ],
+        "contentDate": "2026-03",
+        "entrypoint": "content/gutenberg_en_lcc-t_2026-03.zim",
+        "files": [
+          {
+            "path": "content/gutenberg_en_lcc-t_2026-03.zim",
+            "sizeBytes": 13154803470,
+            "sha256": "362c9f07d79363802fe2b2e5e97c1b8e717d730bbcfaff478938652dbf12a2fd"
+          }
+        ],
+        "source": {
+          "name": "Project Gutenberg, packaged by Kiwix / openZIM",
+          "url": "https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-t_2026-03.zim",
+          "license": "Public domain in the USA (Project Gutenberg license)",
+          "attribution": "Project Gutenberg volunteers"
+        }
+      },
+      "downloads": [
+        {
+          "path": "content/gutenberg_en_lcc-t_2026-03.zim",
+          "urls": [
+            "https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-t_2026-03.zim"
+          ]
+        }
+      ]
+    },
+    {
+      "packId": "gutenberg-en-agriculture",
+      "official": true,
+      "runsCode": false,
+      "requires": [],
+      "sizeBytes": 4532683039,
+      "manifest": {
+        "schemaVersion": 1,
+        "packId": "gutenberg-en-agriculture",
+        "title": "Project Gutenberg: Agriculture, Farming, Forestry, Hunting & Fishing (English)",
+        "description": "Public-domain English books from Project Gutenberg classified under Library of Congress class S (Agriculture): farming and crops, gardening and horticulture, forestry, animal husbandry and livestock, beekeeping, hunting, trapping, and fishing.",
+        "category": "books",
+        "format": "zim",
+        "version": "2026-03",
+        "languages": [
+          "en"
+        ],
+        "contentDate": "2026-03",
+        "entrypoint": "content/gutenberg_en_lcc-s_2026-03.zim",
+        "files": [
+          {
+            "path": "content/gutenberg_en_lcc-s_2026-03.zim",
+            "sizeBytes": 4532683039,
+            "sha256": "3012dfb7936d5bc8a5c3bdd0c9f864cd81e9514c28c40afc548415fd95272fcc"
+          }
+        ],
+        "source": {
+          "name": "Project Gutenberg, packaged by Kiwix / openZIM",
+          "url": "https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-s_2026-03.zim",
+          "license": "Public domain in the USA (Project Gutenberg license)",
+          "attribution": "Project Gutenberg volunteers"
+        }
+      },
+      "downloads": [
+        {
+          "path": "content/gutenberg_en_lcc-s_2026-03.zim",
+          "urls": [
+            "https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-s_2026-03.zim"
+          ]
+        }
+      ]
+    },
+    {
+      "packId": "gutenberg-en-medicine",
+      "official": true,
+      "runsCode": false,
+      "requires": [],
+      "sizeBytes": 2019297662,
+      "manifest": {
+        "schemaVersion": 1,
+        "packId": "gutenberg-en-medicine",
+        "title": "Project Gutenberg: Medicine (English)",
+        "description": "Public-domain English books from Project Gutenberg classified under Library of Congress class R (Medicine): general medicine, anatomy and physiology, surgery, nursing, pharmacy and materia medica, public health, and home and folk remedies. Historical texts, so treatments may be outdated.",
+        "category": "books",
+        "format": "zim",
+        "version": "2026-03",
+        "languages": [
+          "en"
+        ],
+        "contentDate": "2026-03",
+        "entrypoint": "content/gutenberg_en_lcc-r_2026-03.zim",
+        "files": [
+          {
+            "path": "content/gutenberg_en_lcc-r_2026-03.zim",
+            "sizeBytes": 2019297662,
+            "sha256": "10c4d100157628b15613cc2db47b42ca6bc16c316da97ec1280ac98c8410a400"
+          }
+        ],
+        "source": {
+          "name": "Project Gutenberg, packaged by Kiwix / openZIM",
+          "url": "https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-r_2026-03.zim",
+          "license": "Public domain in the USA (Project Gutenberg license)",
+          "attribution": "Project Gutenberg volunteers"
+        }
+      },
+      "downloads": [
+        {
+          "path": "content/gutenberg_en_lcc-r_2026-03.zim",
+          "urls": [
+            "https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-r_2026-03.zim"
+          ]
+        }
+      ]
+    },
+    {
+      "packId": "gutenberg-en-american-literature",
+      "official": true,
+      "runsCode": false,
+      "requires": [],
+      "sizeBytes": 16022294302,
+      "manifest": {
+        "schemaVersion": 1,
+        "packId": "gutenberg-en-american-literature",
+        "title": "Project Gutenberg: American Literature",
+        "description": "Public-domain books from Project Gutenberg classified under Library of Congress class PS (American Literature): novels, short stories, poetry, drama, and essays by American authors such as Twain, Poe, Hawthorne, Melville, Alcott, and London.",
+        "category": "books",
+        "format": "zim",
+        "version": "2026-03",
+        "languages": [
+          "en"
+        ],
+        "contentDate": "2026-03",
+        "entrypoint": "content/gutenberg_en_lcc-ps_2026-03.zim",
+        "files": [
+          {
+            "path": "content/gutenberg_en_lcc-ps_2026-03.zim",
+            "sizeBytes": 16022294302,
+            "sha256": "a82d1fa3add5a126645cada4da34e4321c22284fd0fd61707841bcf2eec90124"
+          }
+        ],
+        "source": {
+          "name": "Project Gutenberg, packaged by Kiwix / openZIM",
+          "url": "https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-ps_2026-03.zim",
+          "license": "Public domain in the USA (Project Gutenberg license)",
+          "attribution": "Project Gutenberg volunteers"
+        }
+      },
+      "downloads": [
+        {
+          "path": "content/gutenberg_en_lcc-ps_2026-03.zim",
+          "urls": [
+            "https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-ps_2026-03.zim"
+          ]
+        }
+      ]
+    },
+    {
+      "packId": "gutenberg-en-english-literature",
+      "official": true,
+      "runsCode": false,
+      "requires": [],
+      "sizeBytes": 16152121320,
+      "manifest": {
+        "schemaVersion": 1,
+        "packId": "gutenberg-en-english-literature",
+        "title": "Project Gutenberg: English Literature",
+        "description": "Public-domain books from Project Gutenberg classified under Library of Congress class PR (English Literature): novels, poetry, drama, and essays by British and Irish authors, from medieval works through Shakespeare, Austen, Dickens, the Brontës, and the early 20th century.",
+        "category": "books",
+        "format": "zim",
+        "version": "2026-03",
+        "languages": [
+          "en"
+        ],
+        "contentDate": "2026-03",
+        "entrypoint": "content/gutenberg_en_lcc-pr_2026-03.zim",
+        "files": [
+          {
+            "path": "content/gutenberg_en_lcc-pr_2026-03.zim",
+            "sizeBytes": 16152121320,
+            "sha256": "439daa227e59e52c9f3b9b3d81a49c518583c799bd0bf15780e93e101a0a429d"
+          }
+        ],
+        "source": {
+          "name": "Project Gutenberg, packaged by Kiwix / openZIM",
+          "url": "https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-pr_2026-03.zim",
+          "license": "Public domain in the USA (Project Gutenberg license)",
+          "attribution": "Project Gutenberg volunteers"
+        }
+      },
+      "downloads": [
+        {
+          "path": "content/gutenberg_en_lcc-pr_2026-03.zim",
+          "urls": [
+            "https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-pr_2026-03.zim"
+          ]
+        }
+      ]
+    },
+    {
+      "packId": "llm-runtime",
+      "official": true,
+      "runsCode": true,
+      "requires": [],
+      "sizeBytes": 36804732,
+      "manifest": {
+        "schemaVersion": 1,
+        "packId": "llm-runtime",
+        "title": "Chat runtime (llama.cpp)",
+        "description": "Runs the local chat models. Windows build for now.",
+        "category": "ai",
+        "format": "llm-runtime",
+        "version": "b11785",
+        "languages": [],
+        "contentDate": "2026",
+        "entrypoint": "content/windows-x64/llama-server.exe",
+        "files": [
+          {
+            "path": "content/windows-x64/ggml.dll",
+            "sizeBytes": 78848,
+            "sha256": "df1e857858f89d6eb9c64d50d504fc449543bb8f05467e455601930392ae379e"
+          },
+          {
+            "path": "content/windows-x64/ggml-base.dll",
+            "sizeBytes": 804352,
+            "sha256": "035d7d68c68d67798c9a44ca10d62929e2636e2c243ba01f292b9c623c3ae6c3"
+          },
+          {
+            "path": "content/windows-x64/ggml-cpu-alderlake.dll",
+            "sizeBytes": 1415680,
+            "sha256": "004fddb6221ef6aa5a5a299a193a1120d5f07703b4536b7b44a95635a545f4bc"
+          },
+          {
+            "path": "content/windows-x64/ggml-cpu-cannonlake.dll",
+            "sizeBytes": 1611264,
+            "sha256": "e3a6ca5ed9ce8ff1d64834dafa350cd9b8a445f0c7ed757be8face68e639f453"
+          },
+          {
+            "path": "content/windows-x64/ggml-cpu-cascadelake.dll",
+            "sizeBytes": 1584128,
+            "sha256": "2aacc93abae354b21373d7f97d50c7cfc5c8a9b75b8c5474dfe52224411538e1"
+          },
+          {
+            "path": "content/windows-x64/ggml-cpu-cooperlake.dll",
+            "sizeBytes": 1593856,
+            "sha256": "21a0a71c7e8ddd985965cb2cc4a2d6101f9eee82ac14c1a3e4f94a2807d12516"
+          },
+          {
+            "path": "content/windows-x64/ggml-cpu-haswell.dll",
+            "sizeBytes": 1420800,
+            "sha256": "d0c9c6aa9e622edc92c93cd483ba8a1551d294ce0ed957660b6b92645880c094"
+          },
+          {
+            "path": "content/windows-x64/ggml-cpu-icelake.dll",
+            "sizeBytes": 1590784,
+            "sha256": "9b7f3de471b090a28f446330c813184f95f04b83b6d7d91a10e87ba42785ac14"
+          },
+          {
+            "path": "content/windows-x64/ggml-cpu-ivybridge.dll",
+            "sizeBytes": 1302016,
+            "sha256": "ea936f98ae0de3e45e8807d2f70a60c70947c90290ed83bb0d190c27413cfa61"
+          },
+          {
+            "path": "content/windows-x64/ggml-cpu-piledriver.dll",
+            "sizeBytes": 1294848,
+            "sha256": "fb7aa7f91423283abd45c2d6b69ff4b0b918aee1e9a32c4326758c4c5de91e38"
+          },
+          {
+            "path": "content/windows-x64/ggml-cpu-sandybridge.dll",
+            "sizeBytes": 1291776,
+            "sha256": "fbcb09f420f7ba05e144782b4d9261250d3fb795ce64c9282044d75b135722d7"
+          },
+          {
+            "path": "content/windows-x64/ggml-cpu-sapphirerapids.dll",
+            "sizeBytes": 1870336,
+            "sha256": "3edcb7c7345580e5df9a88f1446ccca8a009f7a46a4333669bade1165441bc25"
+          },
+          {
+            "path": "content/windows-x64/ggml-cpu-skylakex.dll",
+            "sizeBytes": 1604096,
+            "sha256": "d78f2dd9430e519331d66ead8e187aa7266bec27e570963cc943fd2b4d0774a1"
+          },
+          {
+            "path": "content/windows-x64/ggml-cpu-sse42.dll",
+            "sizeBytes": 917504,
+            "sha256": "82c655663739d70087db759a31c9a6baaffc25e08ff9e8413439f75cd8eb104a"
+          },
+          {
+            "path": "content/windows-x64/ggml-cpu-x64.dll",
+            "sizeBytes": 910336,
+            "sha256": "438113aa04456931985124e612a73028c1b0f741e622ba809dcba34aa6ba3e82"
+          },
+          {
+            "path": "content/windows-x64/ggml-cpu-zen4.dll",
+            "sizeBytes": 1600512,
+            "sha256": "8db402a0699efac220e4bf0df2273ebf12b91b5226603ad82c0dee8647f4cb18"
+          },
+          {
+            "path": "content/windows-x64/ggml-rpc.dll",
+            "sizeBytes": 231424,
+            "sha256": "4435dac9f3e6c6c3c2f1a5a04315699f9c7d2ae5d7a1fbee963e0cba3b30a4e1"
+          },
+          {
+            "path": "content/windows-x64/ggml-vulkan.dll",
+            "sizeBytes": 41530368,
+            "sha256": "5c89cada839e33145d33e9edc1ae77fa2b3c33bc5e1b39bcd5220eb85761a7b1"
+          },
+          {
+            "path": "content/windows-x64/libomp.dll",
+            "sizeBytes": 768000,
+            "sha256": "a12116ba72d1d6820407cf30be23da04ce79d6bb8a71a5ee71759c5a1faa6f1c"
+          },
+          {
+            "path": "content/windows-x64/LICENSE-LLVM-OpenMP",
+            "sizeBytes": 19741,
+            "sha256": "fdad1758a9e1f9d5a81e18879b3406772115edc92c24bfa36b70c654f325e8e4"
+          },
+          {
+            "path": "content/windows-x64/llama.dll",
+            "sizeBytes": 3586560,
+            "sha256": "fadf82b6384829fbd2d448b2c753429e6a59b0af83f66e758c5b507885ce3735"
+          },
+          {
+            "path": "content/windows-x64/llama-batched-bench-impl.dll",
+            "sizeBytes": 61952,
+            "sha256": "f34773553a8f27285847aa3ee1beda72c72254c7632b278f95cd1bd4e0ad35b9"
+          },
+          {
+            "path": "content/windows-x64/llama-bench-impl.dll",
+            "sizeBytes": 404480,
+            "sha256": "e2f18dcd1323f3052cf59559afcfcbdf63fd9c63e1760de8d3f33fc67c5e669a"
+          },
+          {
+            "path": "content/windows-x64/llama-cli-impl.dll",
+            "sizeBytes": 3346944,
+            "sha256": "eedbc2937affcd4e538ab81554aa7fcfd1dce2954b2e36a0343857a08e77a84c"
+          },
+          {
+            "path": "content/windows-x64/llama-common.dll",
+            "sizeBytes": 8189952,
+            "sha256": "f45e12c1140aed08cad5d0d8ad522fa6cac9b863567f19a325f770ea902767a9"
+          },
+          {
+            "path": "content/windows-x64/llama-completion-impl.dll",
+            "sizeBytes": 140800,
+            "sha256": "b5a935bd7a23ce6e6fe6caef963fb60d8144840d8a784cb038b2ad64d7b17fb3"
+          },
+          {
+            "path": "content/windows-x64/llama-fit-params-impl.dll",
+            "sizeBytes": 43520,
+            "sha256": "d28c8112d2585526ab56aa18340f3dd3674f17e9347c81905b586818b6f9f531"
+          },
+          {
+            "path": "content/windows-x64/llama-perplexity-impl.dll",
+            "sizeBytes": 197632,
+            "sha256": "b23241da7395bbbccbfc45b4b20fed43b58c7198cb0aa73fd60bc04abbf62c8f"
+          },
+          {
+            "path": "content/windows-x64/llama-quantize-impl.dll",
+            "sizeBytes": 137216,
+            "sha256": "f19dfbee77d1231fa799a4be72e1c55f9b970d04b0003a352eaf4ff0ac5056e6"
+          },
+          {
+            "path": "content/windows-x64/llama-server.exe",
+            "sizeBytes": 9216,
+            "sha256": "fcf86c1c21211caf083a0bf8c6fc89bb56485b40667450280fd17c82c777f331"
+          },
+          {
+            "path": "content/windows-x64/llama-server-impl.dll",
+            "sizeBytes": 9565696,
+            "sha256": "39a85c454723a03aa5a8a96c337536cb1e4a864f382fe4c0a9234df30944eecc"
+          },
+          {
+            "path": "content/windows-x64/mtmd.dll",
+            "sizeBytes": 1911296,
+            "sha256": "52b05b8c7945c69a5a0d98833badf6947d739b2e93142267b54542dc0c57474c"
+          }
+        ],
+        "source": {
+          "name": "llama.cpp",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b11785",
+          "license": "MIT",
+          "attribution": "llama.cpp by the ggml authors."
+        },
+        "viewer": {
+          "platforms": {
+            "windows-x64": "content/windows-x64/llama-server.exe"
+          }
+        }
+      },
+      "downloads": [
+        {
+          "archive": "zip",
+          "urls": [
+            "https://github.com/ggml-org/llama.cpp/releases/download/b11785/llama-b11785-bin-win-vulkan-x64.zip"
+          ],
+          "sizeBytes": 36804732,
+          "sha256": "77445cf9d79347a23cf78775d513913798bd173a1168de192a41454dc8e10e67",
+          "extractTo": "content/windows-x64/"
+        }
+      ]
+    },
+    {
+      "packId": "gemma-4-e2b",
+      "official": true,
+      "runsCode": false,
+      "requires": [
+        "llm-runtime"
+      ],
+      "sizeBytes": 3106738272,
+      "manifest": {
+        "schemaVersion": 1,
+        "packId": "gemma-4-e2b",
+        "title": "Gemma 4 E2B (small chat model)",
+        "description": "Small local language model for Chat. Runs on most computers, with or without a graphics card.",
+        "category": "ai",
+        "format": "llm",
+        "version": "Q4_K_M",
+        "languages": [
+          "en"
+        ],
+        "contentDate": "2026",
+        "entrypoint": "content/gemma-4-E2B-it-Q4_K_M.gguf",
+        "files": [
+          {
+            "path": "content/gemma-4-E2B-it-Q4_K_M.gguf",
+            "sizeBytes": 3106738272,
+            "sha256": "740185b21d22ceb83a11c3aa62ad5842ef32c70f6096d756bbee85a1e4ec34b8"
+          }
+        ],
+        "source": {
+          "name": "Google Gemma 4 (GGUF by Unsloth)",
+          "url": "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF",
+          "license": "Apache-2.0",
+          "attribution": "Gemma 4 by Google DeepMind; quantized by Unsloth."
+        },
+        "viewer": {
+          "family": "gemma-4",
+          "contextTokens": 8192,
+          "requirements": [
+            {
+              "mode": "gpu",
+              "minVramGB": 4
+            },
+            {
+              "mode": "cpu",
+              "minRamGB": 8
+            }
+          ]
+        }
+      },
+      "downloads": [
+        {
+          "path": "content/gemma-4-E2B-it-Q4_K_M.gguf",
+          "urls": [
+            "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_K_M.gguf"
+          ]
+        }
+      ]
+    },
+    {
+      "packId": "gemma-4-26b",
+      "official": true,
+      "runsCode": false,
+      "requires": [
+        "llm-runtime"
+      ],
+      "sizeBytes": 17010980576,
+      "manifest": {
+        "schemaVersion": 1,
+        "packId": "gemma-4-26b",
+        "title": "Gemma 4 26B (large chat model)",
+        "description": "Larger, more accurate local language model for Chat. Best with a graphics card that has 20 GB of memory; also runs, more slowly, with 32 GB of system memory.",
+        "category": "ai",
+        "format": "llm",
+        "version": "UD-Q4_K_XL",
+        "languages": [
+          "en"
+        ],
+        "contentDate": "2026",
+        "entrypoint": "content/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf",
+        "files": [
+          {
+            "path": "content/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf",
+            "sizeBytes": 17010980576,
+            "sha256": "ef728c8e0c337fd1067b947af006e38a9ef2419e56feced4fd29b4bf0636e30c"
+          }
+        ],
+        "source": {
+          "name": "Google Gemma 4 (GGUF by Unsloth)",
+          "url": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF",
+          "license": "Apache-2.0",
+          "attribution": "Gemma 4 by Google DeepMind; quantized by Unsloth."
+        },
+        "viewer": {
+          "family": "gemma-4",
+          "contextTokens": 16384,
+          "requirements": [
+            {
+              "mode": "gpu",
+              "minVramGB": 20
+            },
+            {
+              "mode": "split",
+              "minVramGB": 8,
+              "minRamGB": 32
+            },
+            {
+              "mode": "cpu",
+              "minRamGB": 32
+            }
+          ]
+        }
+      },
+      "downloads": [
+        {
+          "path": "content/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf",
+          "urls": [
+            "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/resolve/main/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf"
+          ]
+        }
+      ]
+    }
+  ]
+}

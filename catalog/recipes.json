@@ -1,0 +1,80 @@
+{
+  "note": "Install recipes for the pack store. Edit this file, then run scripts/make-catalog.ps1 to rebuild and sign catalog.json. Sizes, checksums and titles come from the checked copy of each pack in the library; this file only says where to download from.",
+  "packs": [
+    {
+      "packId": "wikipedia-en",
+      "downloads": [
+        { "path": "content/wikipedia_en_all_maxi_2026-08.zim", "urls": ["https://download.kiwix.org/zim/wikipedia/wikipedia_en_all_maxi_2026-08.zim"] }
+      ]
+    },
+    {
+      "packId": "wikimed-en",
+      "downloads": [
+        { "path": "content/wikipedia_en_medicine_maxi_2026-10.zim", "urls": ["https://download.kiwix.org/zim/wikipedia/wikipedia_en_medicine_maxi_2026-10.zim"] }
+      ]
+    },
+    {
+      "packId": "gutenberg-en-military-science",
+      "downloads": [
+        { "path": "content/gutenberg_en_lcc-u_2026-03.zim", "urls": ["https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-u_2026-03.zim"] }
+      ]
+    },
+    {
+      "packId": "gutenberg-en-technology",
+      "downloads": [
+        { "path": "content/gutenberg_en_lcc-t_2026-03.zim", "urls": ["https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-t_2026-03.zim"] }
+      ]
+    },
+    {
+      "packId": "gutenberg-en-agriculture",
+      "downloads": [
+        { "path": "content/gutenberg_en_lcc-s_2026-03.zim", "urls": ["https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-s_2026-03.zim"] }
+      ]
+    },
+    {
+      "packId": "gutenberg-en-medicine",
+      "downloads": [
+        { "path": "content/gutenberg_en_lcc-r_2026-03.zim", "urls": ["https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-r_2026-03.zim"] }
+      ]
+    },
+    {
+      "packId": "gutenberg-en-american-literature",
+      "downloads": [
+        { "path": "content/gutenberg_en_lcc-ps_2026-03.zim", "urls": ["https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-ps_2026-03.zim"] }
+      ]
+    },
+    {
+      "packId": "gutenberg-en-english-literature",
+      "downloads": [
+        { "path": "content/gutenberg_en_lcc-pr_2026-03.zim", "urls": ["https://download.kiwix.org/zim/gutenberg/gutenberg_en_lcc-pr_2026-03.zim"] }
+      ]
+    },
+    {
+      "packId": "llm-runtime",
+      "note": "Same pinned build, size and checksum as scripts/add-llm-packs.ps1. The installer takes the files pack.json lists under extractTo out of the zip by name.",
+      "downloads": [
+        {
+          "archive": "zip",
+          "urls": ["https://github.com/ggml-org/llama.cpp/releases/download/b11785/llama-b11785-bin-win-vulkan-x64.zip"],
+          "sizeBytes": 36804732,
+          "sha256": "77445cf9d79347a23cf78775d513913798bd173a1168de192a41454dc8e10e67",
+          "extractTo": "content/windows-x64/"
+        }
+      ]
+    },
+    {
+      "packId": "gemma-4-e2b",
+      "requires": ["llm-runtime"],
+      "downloads": [
+        { "path": "content/gemma-4-E2B-it-Q4_K_M.gguf", "urls": ["https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_K_M.gguf"] }
+      ]
+    },
+    {
+      "packId": "gemma-4-26b",
+      "requires": ["llm-runtime"],
+      "downloads": [
+        { "path": "content/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf", "urls": ["https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/resolve/main/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf"] }
+      ]
+    }
+  ]
+}
