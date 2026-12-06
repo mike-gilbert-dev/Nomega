@@ -141,3 +141,73 @@ func TestStoreRemoveRefusesWhileDownloading(t *testing.T) {
 	do(t, s.routes(), "POST", "/api/store/jobs/p/cancel", "")
 	waitJobs(t, s)
 }
+
+func removeByPath(t *testing.T, s *server, manifestPath string) (int, string) {
+	t.Helper()
+	rec := do(t, s.routes(), "POST", "/api/store/remove", `{"manifestPath":"`+manifestPath+`"}`)
+	return rec.Code, rec.Body.String()
+}
+
+func TestStoreRemovesHandMadePacks(t *testing.T) {
+	s := storeLibrary(t, &Catalog{CatalogVersion: 1, Packs: []CatalogEntry{zimPack("x", "1", []byte("x"), "https://example.com/x.zim")}})
+	write := func(rel, body string) {
+		p := filepath.Join(s.root, filepath.FromSlash(rel))
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		os.WriteFile(p, []byte(body), 0o644)
+	}
+	// A hand-made pack that isn't in the catalog.
+	write("regional-maps/world.pmtiles", "PMTiles")
+	write("regional-maps/pack.json", `{"schemaVersion":1,"packId":"regional-maps","title":"Regional maps","format":"pdf","version":"1","entrypoint":"world.pmtiles","files":[{"path":"world.pmtiles","sizeBytes":7}]}`)
+	// A pack with a broken manifest: no pack ID to remove it by.
+	write("broken/pack.json", `{not json`)
+	write("broken/stuff.bin", "x")
+	// A pack listed in library.json whose folder is gone.
+	write("library.json", `{"schemaVersion":1,"libraryId":"t","packs":["regional-maps/pack.json","broken/pack.json","gone/pack.json"]}`)
+	s.lib = Scan(s.root)
+	if len(s.lib.Packs) != 3 {
+		t.Fatalf("want 3 packs, got %d", len(s.lib.Packs))
+	}
+
+	if _, code, body := removePack(t, s, "regional-maps", false); code != 200 {
+		t.Fatalf("hand-made: %d %s", code, body)
+	}
+	if _, err := os.Stat(filepath.Join(s.root, "regional-maps")); err == nil {
+		t.Fatal("the hand-made pack's folder should be deleted")
+	}
+
+	if code, body := removeByPath(t, s, "broken/pack.json"); code != 200 {
+		t.Fatalf("broken: %d %s", code, body)
+	}
+	if _, err := os.Stat(filepath.Join(s.root, "broken")); err == nil {
+		t.Fatal("the broken pack's folder should be deleted")
+	}
+
+	if code, body := removeByPath(t, s, "gone/pack.json"); code != 200 {
+		t.Fatalf("missing folder: %d %s", code, body)
+	}
+	if got := libraryPacks(t, s); len(got) != 0 {
+		t.Fatalf("library.json should be empty: %v", got)
+	}
+	if len(s.lib.Packs) != 0 {
+		t.Fatalf("library should be empty after rescanning: %d", len(s.lib.Packs))
+	}
+	if code, _ := removeByPath(t, s, "gone/pack.json"); code != http.StatusNotFound {
+		t.Fatalf("removing twice: want 404, got %d", code)
+	}
+}
+
+func TestStoreRemoveRefusesAppFolders(t *testing.T) {
+	s := storeLibrary(t, &Catalog{CatalogVersion: 1, Packs: []CatalogEntry{zimPack("x", "1", []byte("x"), "https://example.com/x.zim")}})
+	p := filepath.Join(s.root, "data", "pack.json")
+	os.MkdirAll(filepath.Dir(p), 0o755)
+	os.WriteFile(p, []byte(`{"schemaVersion":1,"packId":"sneaky","title":"S","format":"pdf","version":"1","entrypoint":"a.pdf","files":[]}`), 0o644)
+	os.WriteFile(filepath.Join(s.root, "library.json"), []byte(`{"schemaVersion":1,"libraryId":"t","packs":["data/pack.json"]}`), 0o644)
+	s.lib = Scan(s.root)
+
+	if _, code, body := removePack(t, s, "sneaky", false); code == 200 || !strings.Contains(body, "data folder") {
+		t.Fatalf("want a refusal for the data folder: %d %s", code, body)
+	}
+	if _, err := os.Stat(p); err != nil {
+		t.Fatal("the data folder must not be touched")
+	}
+}

@@ -30,6 +30,13 @@
   let loadError = $state('');
   let serverDown = $state(false);
   let scanning = $state(false);
+  let removedNotice = $state('');
+
+  // The server rescans after removing a pack, so a plain reload is enough.
+  async function packRemoved(message: string) {
+    removedNotice = message;
+    await refresh();
+  }
 
   async function api<T>(url: string, options?: RequestInit): Promise<T> {
     const res = await fetch(url, options);
@@ -373,9 +380,18 @@
         </div>
       </div>
 
+      {#if removedNotice}
+        <div class="bg-muted mb-4 flex items-center justify-between gap-2 rounded-lg px-4 py-2 text-sm" role="status">
+          {removedNotice}
+          <Button size="icon-sm" variant="ghost" onclick={() => (removedNotice = '')} aria-label="Dismiss">
+            <XIcon />
+          </Button>
+        </div>
+      {/if}
+
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {#each pagePacks as pack (pack.manifestPath)}
-          <PackCard {pack} activeTags={activeTags} onTagClick={toggleTag} />
+          <PackCard {pack} activeTags={activeTags} onTagClick={toggleTag} onRemoved={packRemoved} />
         {/each}
       </div>
 

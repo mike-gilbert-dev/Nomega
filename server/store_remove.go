@@ -1,6 +1,8 @@
 package main
 
-// Removing a pack from the library (Store page → Remove).
+// Removing a pack from the library: Store packs from the Store page, and
+// any pack (including hand-made ones and damaged or missing ones) from its
+// card on the library page.
 //
 // The pack's folder is first renamed aside into .incoming (instant, and it
 // fails cleanly if a file is still in use), then it is taken out of
@@ -10,10 +12,14 @@ package main
 //
 // Packs other installed packs need (the Chat runtime for the models) are
 // only removed when the user confirms. A folder shared with another listed
-// pack, or the library folder itself, is never deleted.
+// pack, the library folder itself, and the library's own data and download
+// folders are never deleted. A pack whose folder is already gone is just
+// taken off the list.
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -28,8 +34,9 @@ type storeRemoveResult struct {
 
 func (s *server) handleStoreRemove(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		PackID string `json:"packId"`
-		Force  bool   `json:"force"` // remove even though other packs need it
+		PackID       string `json:"packId"`
+		ManifestPath string `json:"manifestPath"` // for packs without a readable pack.json (no pack ID)
+		Force        bool   `json:"force"`        // remove even though other packs need it
 	}
 	if !readJSONBody(w, r, &req) {
 		return
@@ -46,12 +53,22 @@ func (s *server) handleStoreRemove(w http.ResponseWriter, r *http.Request) {
 	s.mu.RLock()
 	lib := s.lib
 	s.mu.RUnlock()
-	pack := lib.FindPack(req.PackID)
+	var pack *Pack
+	if req.PackID != "" {
+		pack = lib.FindPack(req.PackID)
+	} else if req.ManifestPath != "" {
+		for _, p := range lib.Packs {
+			if p.ManifestPath == req.ManifestPath {
+				pack = p
+				break
+			}
+		}
+	}
 	if pack == nil {
 		storeFail(w, http.StatusNotFound, "That pack isn't in the library.")
 		return
 	}
-	if !req.Force {
+	if !req.Force && pack.Manifest != nil {
 		if needed := s.packsNeeding(req.PackID); len(needed) > 0 {
 			storeFail(w, http.StatusConflict, fmt.Sprintf("%s need this pack. Remove anyway?", strings.Join(needed, " and ")))
 			return
@@ -125,6 +142,11 @@ func (s *server) removePack(pack *Pack) (string, error) {
 	if !within(s.root, dir) || filepath.Clean(dir) == filepath.Clean(s.root) {
 		return "", fmt.Errorf("its pack.json isn't in a folder of its own, so it can't be removed from here")
 	}
+	for _, keep := range []string{"data", incomingDir} {
+		if k := filepath.Join(s.root, keep); within(k, dir) || within(dir, k) {
+			return "", fmt.Errorf("it's inside the library's %s folder, so it can't be removed from here", keep)
+		}
+	}
 	for _, other := range s.lib.Packs {
 		if other == pack {
 			continue
@@ -132,6 +154,16 @@ func (s *server) removePack(pack *Pack) (string, error) {
 		if m, err := SafeJoin(s.root, other.ManifestPath); err == nil && within(dir, m) {
 			return "", fmt.Errorf("its folder also holds %s; remove it by hand", other.ManifestPath)
 		}
+	}
+
+	// Already gone (deleted by hand, or a drive that was copied without it):
+	// just take it off the list.
+	if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
+		if err := s.removeFromLibraryJSON(pack.ManifestPath); err != nil {
+			return "", err
+		}
+		s.lib = Scan(s.root)
+		return "", nil
 	}
 
 	id := filepath.Base(dir)

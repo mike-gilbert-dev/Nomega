@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Component } from 'svelte';
   import * as Card from '$lib/components/ui/card/index.js';
+  import * as Alert from '$lib/components/ui/alert/index.js';
   import { Badge, badgeVariants, type BadgeVariant } from '$lib/components/ui/badge/index.js';
   import { Input } from '$lib/components/ui/input/index.js';
   import { normalizeTag, tagStore } from '$lib/tags.svelte.js';
@@ -20,12 +21,20 @@
   import ArrowUpRightIcon from '@lucide/svelte/icons/arrow-up-right';
   import TagIcon from '@lucide/svelte/icons/tag';
   import XIcon from '@lucide/svelte/icons/x';
+  import Trash2Icon from '@lucide/svelte/icons/trash-2';
+  import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
 
   let {
     pack,
     activeTags = [],
     onTagClick,
-  }: { pack: Pack; activeTags?: string[]; onTagClick?: (tag: string) => void } = $props();
+    onRemoved,
+  }: {
+    pack: Pack;
+    activeTags?: string[];
+    onTagClick?: (tag: string) => void;
+    onRemoved?: (message: string) => void;
+  } = $props();
 
   const m = $derived(pack.manifest);
 
@@ -116,6 +125,53 @@
     editing = false;
   }
 
+  // ---- Removing ----
+  // Any pack can be removed here, including hand-made and damaged ones.
+  // Packs without a readable pack.json have no ID, so they're named by path.
+  let confirming = $state(false);
+  let removeBusy = $state(false);
+  let removeError = $state('');
+  let needsWarning = $state(''); // "X need this pack. Remove anyway?"
+  const name = $derived(m?.title || pack.manifestPath);
+
+  function askRemove() {
+    confirming = true;
+    removeError = '';
+    needsWarning = '';
+  }
+
+  async function confirmRemove() {
+    removeBusy = true;
+    removeError = '';
+    try {
+      const res = await fetch('/api/store/remove', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(
+          m?.packId
+            ? { packId: m.packId, force: !!needsWarning }
+            : { manifestPath: pack.manifestPath, force: !!needsWarning },
+        ),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 409 && typeof body.error === 'string' && body.error.endsWith('Remove anyway?')) {
+        needsWarning = body.error;
+        return;
+      }
+      if (!res.ok) throw new Error(body.error ?? `${res.status} ${res.statusText}`);
+      confirming = false;
+      onRemoved?.(body.message || `${name} was removed from the library.`);
+    } catch (e) {
+      removeError = e instanceof Error ? e.message : String(e);
+    } finally {
+      removeBusy = false;
+    }
+  }
+
+  function onKey(e: KeyboardEvent) {
+    if (e.key === 'Escape' && confirming && !removeBusy) confirming = false;
+  }
+
   function formatBytes(n: number) {
     const units = ['B', 'KB', 'MB', 'GB', 'TB'];
     let i = 0;
@@ -126,6 +182,8 @@
     return `${n.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
   }
 </script>
+
+<svelte:window onkeydown={onKey} />
 
 <Card.Root class="h-full">
   <Card.Header>
@@ -233,6 +291,10 @@
         {#if m.source.attribution}<br />{m.source.attribution}{/if}
       {/if}
     </p>
+    <div class="flex shrink-0 items-center gap-1">
+    <Button size="icon-sm" variant="ghost" class="text-muted-foreground" onclick={askRemove} aria-label="Remove {name}" title="Remove">
+      <Trash2Icon />
+    </Button>
     {#if pack.status === 'ok'}
       {#if forChat && m?.format === 'llm'}
         <Button href="#/chat" variant="outline" size="sm">Chat</Button>
@@ -247,5 +309,42 @@
         </Button>
       {/if}
     {/if}
+    </div>
   </Card.Footer>
 </Card.Root>
+
+{#if confirming}
+  <div class="fixed inset-0 z-20 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="presentation" onclick={(e) => e.target === e.currentTarget && !removeBusy && (confirming = false)}>
+    <div class="bg-background w-full max-w-md rounded-xl border p-6 shadow-lg" role="alertdialog" aria-modal="true" aria-labelledby="remove-{pack.manifestPath}">
+      <h2 id="remove-{pack.manifestPath}" class="text-lg font-semibold leading-tight">Remove {name}?</h2>
+      <p class="text-muted-foreground mt-2 text-sm">
+        Its folder is deleted from the drive{#if pack.totalBytes}, freeing {formatBytes(pack.totalBytes)}{/if},
+        and it's taken off the library list. This can't be undone.
+      </p>
+
+      {#if needsWarning}
+        <Alert.Root variant="destructive" class="mt-4">
+          <TriangleAlertIcon />
+          <Alert.Title>Other packs need this one</Alert.Title>
+          <Alert.Description>{needsWarning}</Alert.Description>
+        </Alert.Root>
+      {/if}
+
+      {#if removeError}
+        <Alert.Root variant="destructive" class="mt-4">
+          <CircleAlertIcon />
+          <Alert.Title>Couldn't remove it</Alert.Title>
+          <Alert.Description>{removeError}</Alert.Description>
+        </Alert.Root>
+      {/if}
+
+      <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <Button variant="outline" onclick={() => (confirming = false)} disabled={removeBusy}>Keep it</Button>
+        <Button variant="destructive" onclick={confirmRemove} disabled={removeBusy}>
+          <Trash2Icon data-icon="inline-start" />
+          {removeBusy ? 'Removing…' : needsWarning ? 'Remove anyway' : 'Remove'}
+        </Button>
+      </div>
+    </div>
+  </div>
+{/if}
