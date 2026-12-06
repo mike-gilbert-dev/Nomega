@@ -111,6 +111,7 @@ func serve(sh *appShell) int {
 
 	s := &server{root: root, token: randomToken(), host: ln.Addr().String(), contentHost: cln.Addr().String(), dev: *dev, restart: make(chan struct{}, 1), quit: make(chan struct{}, 1)}
 	s.lib = Scan(root)
+	cleanCustomStaging(root)
 
 	srv := &http.Server{Handler: s.routes(), ReadHeaderTimeout: 10 * time.Second}
 	csrv := &http.Server{Handler: s.contentRoutes(), ReadHeaderTimeout: 10 * time.Second}
@@ -285,6 +286,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("POST /api/store/install", s.handleStoreInstall)
 	mux.HandleFunc("GET /api/store/jobs", s.handleStoreJobs)
 	mux.HandleFunc("POST /api/store/remove", s.handleStoreRemove)
+	mux.HandleFunc("POST /api/packs/create", s.handleCreatePack)
 	mux.HandleFunc("POST /api/store/jobs/{id}/{action}", s.handleStoreJobAction)
 	mux.HandleFunc("GET /api/llm/status", s.handleLLMStatus)
 	mux.HandleFunc("POST /api/llm/start", s.handleLLMStart)

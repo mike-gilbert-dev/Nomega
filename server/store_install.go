@@ -930,18 +930,25 @@ func (s *server) installDownloadedPack(e *CatalogEntry, dir string, prog jobProg
 	if err := os.Remove(filepath.Join(dir, "job.json")); err != nil {
 		return err
 	}
+	return s.addPackFolder(e.PackID, dir, "the downloaded pack")
+}
+
+// addPackFolder moves a finished pack from dir (.incoming/<packID>, with its
+// pack.json written) to packs/<packID> and lists it in library.json, in
+// place of any installed copy. what names the pack in error messages.
+func (s *server) addPackFolder(packID, dir, what string) error {
 	// Check it exactly as a library scan will, before it goes anywhere.
-	if p := scanPack(s.root, incomingDir+"/"+e.PackID+"/pack.json"); p.Status != StatusOK {
-		return fmt.Errorf("the downloaded pack didn't pass its check: %s", strings.Join(p.Problems, " "))
+	if p := scanPack(s.root, incomingDir+"/"+packID+"/pack.json"); p.Status != StatusOK {
+		return fmt.Errorf("%s didn't pass its check: %s", what, strings.Join(p.Problems, " "))
 	}
 
-	newRel := "packs/" + e.PackID + "/pack.json"
-	target := filepath.Join(s.root, "packs", e.PackID)
+	newRel := "packs/" + packID + "/pack.json"
+	target := filepath.Join(s.root, "packs", packID)
 
 	// An older copy may be open (a ZIM being read, Chat running); Windows
 	// won't move its folder until it's closed.
 	s.mu.RLock()
-	have := s.lib.FindPack(e.PackID)
+	have := s.lib.FindPack(packID)
 	s.mu.RUnlock()
 	if have != nil {
 		s.releasePack(have)
@@ -955,7 +962,7 @@ func (s *server) installDownloadedPack(e *CatalogEntry, dir string, prog jobProg
 	var oldRel, aside string
 	moved := map[string]string{} // aside path -> original path
 	if s.lib != nil {
-		if have := s.lib.FindPack(e.PackID); have != nil {
+		if have := s.lib.FindPack(packID); have != nil {
 			oldRel = have.ManifestPath
 		}
 	}
@@ -968,7 +975,7 @@ func (s *server) installDownloadedPack(e *CatalogEntry, dir string, prog jobProg
 		if _, err := os.Stat(p); err != nil {
 			return nil
 		}
-		aside = filepath.Join(s.root, incomingDir, e.PackID+".old")
+		aside = filepath.Join(s.root, incomingDir, packID+".old")
 		if err := os.RemoveAll(aside); err != nil {
 			return err
 		}

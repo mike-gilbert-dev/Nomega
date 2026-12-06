@@ -17,6 +17,7 @@
   import MailIcon from '@lucide/svelte/icons/mail';
   import BotIcon from '@lucide/svelte/icons/bot';
   import SettingsIcon from '@lucide/svelte/icons/settings';
+  import PackagePlusIcon from '@lucide/svelte/icons/package-plus';
   import BoxesIcon from '@lucide/svelte/icons/boxes';
   import MapIcon from '@lucide/svelte/icons/map';
   import SearchIcon from '@lucide/svelte/icons/search';
@@ -25,16 +26,23 @@
   import XIcon from '@lucide/svelte/icons/x';
   import Settings from './Settings.svelte';
   import Store from './Store.svelte';
+  import NewPack from './NewPack.svelte';
 
   let lib = $state<Library | null>(null);
   let loadError = $state('');
   let serverDown = $state(false);
   let scanning = $state(false);
-  let removedNotice = $state('');
+  let libraryNotice = $state('');
+
+  async function packCreated(packId: string, title: string) {
+    libraryNotice = `${title} was added to the library.`;
+    location.hash = '#/';
+    await refresh();
+  }
 
   // The server rescans after removing a pack, so a plain reload is enough.
   async function packRemoved(message: string) {
-    removedNotice = message;
+    libraryNotice = message;
     await refresh();
   }
 
@@ -208,6 +216,8 @@
   <Settings />
 {:else if hash.startsWith('#/store')}
   <Store />
+{:else if hash.startsWith('#/new-pack')}
+  <NewPack onCreated={packCreated} />
 {:else if hash.startsWith('#/maps')}
   <!-- All map packs on one map. MapLibre is ~1 MB, so it loads only here. -->
   {#await import('./Maps.svelte') then { default: Maps }}
@@ -254,6 +264,9 @@
       {/if}
       <Button variant="outline" href="#/store">
         <BoxesIcon data-icon="inline-start" /> Manage packs
+      </Button>
+      <Button variant="outline" href="#/new-pack">
+        <PackagePlusIcon data-icon="inline-start" /> New pack
       </Button>
       <Button variant="outline" href="#/messages">
         <MailIcon data-icon="inline-start" /> Messages
@@ -380,10 +393,10 @@
         </div>
       </div>
 
-      {#if removedNotice}
+      {#if libraryNotice}
         <div class="bg-muted mb-4 flex items-center justify-between gap-2 rounded-lg px-4 py-2 text-sm" role="status">
-          {removedNotice}
-          <Button size="icon-sm" variant="ghost" onclick={() => (removedNotice = '')} aria-label="Dismiss">
+          {libraryNotice}
+          <Button size="icon-sm" variant="ghost" onclick={() => (libraryNotice = '')} aria-label="Dismiss">
             <XIcon />
           </Button>
         </div>

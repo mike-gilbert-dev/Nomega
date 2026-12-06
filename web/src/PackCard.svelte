@@ -21,6 +21,8 @@
   import ArrowUpRightIcon from '@lucide/svelte/icons/arrow-up-right';
   import TagIcon from '@lucide/svelte/icons/tag';
   import XIcon from '@lucide/svelte/icons/x';
+  import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
+  import FileTextIcon from '@lucide/svelte/icons/file-text';
   import Trash2Icon from '@lucide/svelte/icons/trash-2';
   import CircleAlertIcon from '@lucide/svelte/icons/circle-alert';
 
@@ -66,6 +68,15 @@
         ? `#/pack/${encodeURIComponent(m.packId)}/`
         : `/content/${encodeURIComponent(m.packId)}/${m.entrypoint.split('/').map(encodeURIComponent).join('/')}`,
   );
+
+  // PDF packs can hold several files (custom packs especially): Open shows
+  // the first, and the card lists the rest.
+  const fileUrl = (path: string) =>
+    `/content/${encodeURIComponent(m!.packId)}/${path.split('/').map(encodeURIComponent).join('/')}`;
+  const pdfFiles = $derived(
+    m?.format === 'pdf' && pack.status === 'ok' ? (m.files ?? []).filter((f) => f.path.toLowerCase().endsWith('.pdf')) : [],
+  );
+  let showFiles = $state(false);
 
   const details = $derived(
     m
@@ -274,6 +285,32 @@
           <TagIcon data-icon="inline-start" />
           {tags.length ? 'Edit tags' : 'Add tags'}
         </button>
+      </div>
+    {/if}
+
+    {#if pdfFiles.length > 1}
+      <div>
+        <button
+          type="button"
+          class="text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs font-medium"
+          aria-expanded={showFiles}
+          onclick={() => (showFiles = !showFiles)}
+        >
+          <ChevronDownIcon class="size-3.5 transition-transform {showFiles ? 'rotate-180' : ''}" />
+          {showFiles ? 'Hide files' : `Show all ${pdfFiles.length} files`}
+        </button>
+        {#if showFiles}
+          <ul class="mt-2 max-h-60 space-y-1 overflow-y-auto text-sm">
+            {#each pdfFiles as f (f.path)}
+              <li>
+                <a href={fileUrl(f.path)} target="_blank" rel="noopener" class="hover:text-primary flex items-center gap-1.5 truncate underline-offset-2 hover:underline">
+                  <FileTextIcon class="text-muted-foreground size-3.5 shrink-0" />
+                  <span class="truncate">{f.path.split('/').pop()}</span>
+                </a>
+              </li>
+            {/each}
+          </ul>
+        {/if}
       </div>
     {/if}
 
