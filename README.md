@@ -18,10 +18,8 @@ about the library changes.
 ```text
 DRIVE/
   nomega-windows.exe         ← double-click on Windows
-  nomega-mac-apple-silicon   ← M1/M2/M3… Macs
-  nomega-mac-intel
+  Nomega.app                 ← double-click on macOS (Apple Silicon and Intel)
   nomega-linux
-  Start Nomega.command       ← double-click helper for macOS
   Nomega/
     library.json             ← lists the packs (authoritative)
     packs/<pack-id>/pack.json
@@ -31,8 +29,10 @@ DRIVE/
     data/tags.json           ← your tags (created on use)
 ```
 
-Updates replace only the `nomega-*` launchers; `Nomega/` is never
-touched by the updater.
+Updates replace only the `nomega-*` launchers and `Nomega.app`; `Nomega/` is
+never touched by the updater. Older drives may still have bare Mac launchers
+(`nomega-mac-*`, `Start Nomega.command`); they keep updating until an update
+installs `Nomega.app`, and are removed once it has started.
 
 ## Layout
 
@@ -53,10 +53,14 @@ touched by the updater.
 | `server/chats.go` | Chat history API: one JSON file per conversation in `Nomega/data/chats/`. |
 | `web/src/chat/` | The Chat page: model state, streaming answers, saved chats, and a small HTML-escaping Markdown renderer. |
 | `scripts/add-llm-packs.ps1` | Adds the llama.cpp runtime (Windows, Vulkan) and the Gemma 4 E2B model to a library, checking pinned SHA-256 checksums. |
+| `server/appshell*.go` | Mac app shell: when the launcher runs as `Nomega.app`, a minimal Cocoa app (via [purego](https://github.com/ebitengine/purego), no cgo) handles the Dock icon (click to reopen, Quit stops cleanly) and the Nomega menu, and finds the library next to the app even if macOS translocated it. |
 | `server/update*.go`, `server/releasekey.go`, `server/restart_*.go` | In-app updates: release check, signed-manifest verification, download, file swap and restart. |
 | `server/cmd/releasesign/` | Creates the release signing key and signs `release.json`. |
-| `scripts/build.ps1` | Builds the UI, cross-compiles all four launchers, and assembles `dist/drive`. `-Version v1.2.3` makes a release build. |
-| `scripts/release.ps1` | Builds, signs and zips a release; with `-Publish`, tags, pushes and creates the GitHub release. |
+| `scripts/build.ps1` | Builds the UI, cross-compiles all four launchers, assembles `Nomega.app` (universal launcher, versioned Info.plist, icon), and assembles `dist/drive`. `-Version v1.2.3` makes a release build. |
+| `scripts/release.ps1` | Builds, signs and notarizes `Nomega.app`, signs `release.json`, and zips a release; with `-Publish`, tags, pushes and creates the GitHub release. |
+| `scripts/sign-mac.ps1` | Developer ID signing, notarization and stapling with [rcodesign](https://github.com/indygreg/apple-platform-rs) on Windows (pinned, checksum-verified download into `tools/`). `-Test` signs and notarizes a copy of the built `Nomega.app`. |
+| `server/cmd/distpack/` | Build helper: merges the arm64 and x86_64 Mac launchers into one universal binary, and writes release zips with Unix permissions (so `Nomega.app` and the launchers stay runnable after unzipping). |
+| `packaging/macos/` | The Mac app icon (`Nomega.icns`, made from the 256 px PNG next to it). |
 
 ## Build
 
@@ -66,8 +70,10 @@ powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 
 For a new drive, copy everything in `dist\drive` to the root of the exFAT
 drive. To update a drive that already has packs, copy only the `nomega-*` files
-and `Start Nomega.command` (the `Nomega` folder in `dist\drive`
-is a small test library). Requires Go and Node.js; the built launchers and UI
+and `Nomega.app` (the `Nomega` folder in `dist\drive` is a small test library;
+without one, the app creates an empty library when the first pack is
+installed). Development builds of `Nomega.app` are unsigned, so
+on a Mac open them with right-click → Open the first time. Requires Go and Node.js; the built launchers and UI
 aren't stored in git.
 
 ## Develop
@@ -204,12 +210,23 @@ Tests: `cd server; go test ./...`
 ## Updates and releases
 
 - **Settings → Check for updates** asks GitHub for the latest release;
-  **Install** downloads the launchers for all platforms (so the drive keeps
-  working everywhere), verifies them, swaps them in by renaming (keeping
-  `.old` copies until the new version starts), and restarts.
+  **Install** downloads the launchers and `Nomega.app` for all platforms (so
+  the drive keeps working everywhere), verifies them against the signed
+  manifest, swaps them in by renaming (keeping `.old` copies until the new
+  version starts), and restarts. `Nomega.app` comes as `Nomega.app.zip`,
+  listed under `apps` in `release.json` (older launchers ignore it); it's
+  unzipped with its permissions and swapped in as a whole folder. Running as
+  `Nomega.app`, the restart relaunches the new app with `open -n`. A drive
+  on v0.4.0 or older needs two updates to get `Nomega.app`: its updater
+  doesn't know about apps, so the first update brings a launcher that does.
 - To publish: commit everything on `main`, then
   `scripts\release.ps1 -Version v1.2.3 -Notes notes.md -Publish`. Without
-  `-Publish` it only builds and signs, for checking.
+  `-Publish` it only builds and signs, for checking. `Nomega.app` is signed
+  with the Developer ID certificate, notarized by Apple and stapled, so it
+  opens on any Mac without a warning, even offline. Notarizing usually takes a
+  few minutes but can take up to an hour. `-NoMacSign` skips it for test
+  builds (refused with `-Publish`). The Apple credentials live in
+  `%USERPROFILE%\.offline-library\apple\`.
 - Releases are signed with a private key kept outside the repository
   (`%USERPROFILE%\.offline-library\release-signing.key` by default). Without
   that key, no update can be published that existing installs will accept.

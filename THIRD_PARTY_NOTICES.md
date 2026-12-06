@@ -10,6 +10,7 @@ under its own license. All of them are compatible with GPL-3.0.
 | --- | --- | --- |
 | klauspost/compress (zstd) | BSD-3-Clause | https://github.com/klauspost/compress |
 | ulikunitz/xz | BSD-3-Clause | https://github.com/ulikunitz/xz |
+| ebitengine/purego (macOS Dock support) | Apache-2.0 | https://github.com/ebitengine/purego |
 | Go standard library | BSD-3-Clause | https://go.dev |
 
 ## Built into the web interface

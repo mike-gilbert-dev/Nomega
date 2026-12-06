@@ -2,12 +2,14 @@
 #
 #   dist/drive/
 #     nomega-windows.exe
-#     nomega-mac-apple-silicon
-#     nomega-mac-intel
 #     nomega-linux
-#     Start Nomega.command   (double-click helper for macOS)
+#     Nomega.app/            (macOS app: one universal launcher for Apple
+#                             Silicon and Intel, with Dock support)
 #     Nomega/                (copy of test-drive/Nomega)
-#     SHA256SUMS.txt         (checksums of the launchers, for releases/updates)
+#     SHA256SUMS.txt         (checksums of the release files)
+#   dist/legacy-mac/         (bare Mac launchers: release assets only, so
+#                             drives that still use them can update; the
+#                             updater replaces them with Nomega.app)
 #
 # Copy the contents of dist/drive to the root of the external drive
 # (only the nomega-* files when updating a drive that already has packs).
@@ -39,8 +41,11 @@ try {
 New-Item -ItemType File -Force (Join-Path $root 'server\webdist\.gitkeep') | Out-Null
 
 $dist = Join-Path $root 'dist\drive'
-if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
-New-Item -ItemType Directory -Force $dist | Out-Null
+$macDir = Join-Path $root 'dist\legacy-mac'
+foreach ($d in $dist, $macDir) {
+  if (Test-Path $d) { Remove-Item -Recurse -Force $d }
+  New-Item -ItemType Directory -Force $d | Out-Null
+}
 
 $targets = @(
   @{ os = 'windows'; arch = 'amd64'; name = 'nomega-windows.exe';       legacy = 'start-windows.exe' },
@@ -55,7 +60,10 @@ try {
   foreach ($t in $targets) {
     Write-Host "== Building $($t.name)"
     $env:GOOS = $t.os; $env:GOARCH = $t.arch; $env:CGO_ENABLED = '0'
-    & $go build -trimpath -ldflags "-s -w -X main.version=$Version" -o (Join-Path $dist $t.name) .
+    # Mac launchers go into Nomega.app (below); the bare files are release
+    # assets only, kept out of the drive layout.
+    $t.path = if ($t.os -eq 'darwin') { Join-Path $macDir $t.name } else { Join-Path $dist $t.name }
+    & $go build -trimpath -ldflags "-s -w -X main.version=$Version" -o $t.path .
     if ($LASTEXITCODE) { throw "build failed for $($t.name)" }
   }
 } finally {
@@ -63,12 +71,55 @@ try {
   $env:GOOS = $saved.GOOS; $env:GOARCH = $saved.GOARCH; $env:CGO_ENABLED = $saved.CGO_ENABLED
 }
 
-Write-Host '== Copying helper launchers'
-Copy-Item (Join-Path $root 'launchers\*') $dist
+# distpack merges the Mac launchers and writes release zips with Unix
+# permissions (server/cmd/distpack). Built for this computer, not a target.
+Write-Host '== Building distpack'
+$distpack = Join-Path $root 'tools\distpack.exe'
+Push-Location (Join-Path $root 'server')
+try {
+  & $go build -o $distpack ./cmd/distpack
+  if ($LASTEXITCODE) { throw 'building distpack failed' }
+} finally { Pop-Location }
+
+# Nomega.app: the same launcher for Apple Silicon and Intel in one universal
+# binary. Inside an .app it gets a Dock icon (server/appshell_darwin.go) and
+# looks for the Nomega folder next to the app. Release builds are signed and
+# notarized by scripts/release.ps1; development builds stay unsigned.
+Write-Host '== Assembling Nomega.app'
+$app = Join-Path $dist 'Nomega.app'
+$macos = Join-Path $app 'Contents\MacOS'
+$resources = Join-Path $app 'Contents\Resources'
+New-Item -ItemType Directory -Force $macos, $resources | Out-Null
+& $distpack fat -o (Join-Path $macos 'nomega') (Join-Path $macDir 'nomega-mac-apple-silicon') (Join-Path $macDir 'nomega-mac-intel')
+if ($LASTEXITCODE) { throw 'making the universal Mac launcher failed' }
+Copy-Item (Join-Path $root 'packaging\macos\Nomega.icns') $resources
+$bundleVersion = if ($Version -eq 'dev') { '0.0.0' } else { $Version.TrimStart('v') }
+$plist = @"
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleExecutable</key><string>nomega</string>
+  <key>CFBundleIdentifier</key><string>io.nomega.Nomega</string>
+  <key>CFBundleName</key><string>Nomega</string>
+  <key>CFBundleDisplayName</key><string>Nomega</string>
+  <key>CFBundleIconFile</key><string>Nomega</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>$bundleVersion</string>
+  <key>CFBundleVersion</key><string>$bundleVersion</string>
+  <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.reference</string>
+  <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>
+"@
+[IO.File]::WriteAllText((Join-Path $app 'Contents\Info.plist'), $plist)  # UTF-8, no BOM
 
 Write-Host '== Writing SHA256SUMS.txt'
-# Same format as sha256sum: "<hex>  <name>", LF line endings.
-$sums = Get-ChildItem $dist -File | Sort-Object Name | ForEach-Object {
+# Same format as sha256sum: "<hex>  <name>", LF line endings. Covers the
+# launchers on the drive and the bare Mac launchers (release assets);
+# release.ps1 adds Nomega.app.zip once the app is signed.
+$sums = @(Get-ChildItem $dist -File) + @(Get-ChildItem $macDir -File) | Sort-Object Name | ForEach-Object {
   '{0}  {1}' -f (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower(), $_.Name
 }
 [IO.File]::WriteAllText((Join-Path $dist 'SHA256SUMS.txt'), (($sums -join "`n") + "`n"))
@@ -78,9 +129,10 @@ if ($Version -ne 'dev') {
   # it; the launcher verifies the signature (server/releasekey.go).
   Write-Host '== Writing release.json'
   $files = [ordered]@{}
-  # Launchers only: the .command helper ships in the zip (GitHub renames
-  # asset names containing spaces, so the updater couldn't fetch it by name).
-  Get-ChildItem $dist -File -Filter 'nomega-*' | Sort-Object Name | ForEach-Object {
+  # Launchers only (including the bare Mac ones, so drives that still use
+  # them can update). Nomega.app is added under "apps" by release.ps1 after
+  # it's signed, because signing changes it.
+  @(Get-ChildItem $dist -File -Filter 'nomega-*') + @(Get-ChildItem $macDir -File -Filter 'nomega-*') | Sort-Object Name | ForEach-Object {
     $files[$_.Name] = [ordered]@{ sha256 = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower(); size = $_.Length }
   }
 
@@ -94,7 +146,7 @@ if ($Version -ne 'dev') {
   New-Item -ItemType Directory -Force $legacyDir | Out-Null
   foreach ($t in $targets) {
     $copy = Join-Path $legacyDir $t.legacy
-    Copy-Item (Join-Path $dist $t.name) $copy
+    Copy-Item $t.path $copy
     $files[$t.legacy] = [ordered]@{ sha256 = (Get-FileHash -Algorithm SHA256 $copy).Hash.ToLower(); size = (Get-Item $copy).Length }
   }
   $manifest = [ordered]@{ schema = 1; version = $Version; files = $files } | ConvertTo-Json -Depth 4 -Compress

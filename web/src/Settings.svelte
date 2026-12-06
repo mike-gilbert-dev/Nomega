@@ -11,6 +11,7 @@
   import CircleCheckIcon from '@lucide/svelte/icons/circle-check';
   import DownloadIcon from '@lucide/svelte/icons/download';
   import ExternalLinkIcon from '@lucide/svelte/icons/external-link';
+  import PowerIcon from '@lucide/svelte/icons/power';
   import RefreshCwIcon from '@lucide/svelte/icons/refresh-cw';
 
   interface UpdateCheck {
@@ -37,6 +38,24 @@
   let error = $state('');
   let install = $state<InstallStatus | null>(null);
   const installing = $derived(install !== null && install.state !== 'error');
+
+  let stopping = $state(false);
+  let stopped = $state(false);
+  let stopError = $state('');
+
+  async function stopLibrary() {
+    stopping = true;
+    stopError = '';
+    try {
+      const res = await fetch('/api/quit', { method: 'POST' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      stopped = true;
+    } catch {
+      stopError = "Couldn't stop Nomega. Close its window, or quit it from the Dock on a Mac.";
+    } finally {
+      stopping = false;
+    }
+  }
 
   async function startInstall() {
     if (!result) return;
@@ -129,6 +148,14 @@
 </header>
 
 <main class="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
+  {#if stopped}
+  <Card.Root>
+    <Card.Header>
+      <Card.Title>Nomega has stopped</Card.Title>
+      <Card.Description>You can close this tab. To use the library again, start Nomega from the drive.</Card.Description>
+    </Card.Header>
+  </Card.Root>
+  {:else}
   <TagManager />
 
   <Card.Root>
@@ -263,6 +290,29 @@
       {/if}
     </Card.Content>
   </Card.Root>
+
+  <Card.Root>
+    <Card.Header>
+      <Card.Title>Stop Nomega</Card.Title>
+      <Card.Description>
+        Stops the library program on this computer. Do this before unplugging the drive. Any pack downloads in
+        progress stop too.
+      </Card.Description>
+    </Card.Header>
+    <Card.Content class="space-y-4">
+      <Button variant="outline" onclick={stopLibrary} disabled={stopping || installing}>
+        <PowerIcon data-icon="inline-start" />
+        {stopping ? 'Stopping…' : 'Stop Nomega'}
+      </Button>
+      {#if stopError}
+        <Alert.Root variant="destructive">
+          <CircleAlertIcon />
+          <Alert.Title>{stopError}</Alert.Title>
+        </Alert.Root>
+      {/if}
+    </Card.Content>
+  </Card.Root>
+  {/if}
 </main>
 
 {#snippet rich(text: string)}

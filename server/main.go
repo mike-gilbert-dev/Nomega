@@ -55,9 +55,16 @@ type server struct {
 	runner llmRunner     // the running llama-server, if Chat has been started
 
 	store storeManager // pack downloads from the Store page
+
+	quit chan struct{} // Quit from the web UI or the Mac Dock
 }
 
-func main() {
+func main() { runApp(serve) }
+
+// serve runs the launcher until it's asked to stop, and returns the exit
+// code. runApp calls it; on macOS inside Nomega.app that happens on a
+// background goroutine while the main thread runs the Dock (appshell_darwin.go).
+func serve(sh *appShell) int {
 	libFlag := flag.String("library", "", "path to the library folder (default: the Nomega folder next to this program)")
 	port := flag.Int("port", 0, "port to listen on (default: any free port)")
 	noBrowser := flag.Bool("no-browser", false, "don't open a browser window")
@@ -101,7 +108,7 @@ func main() {
 		log.Fatalf("could not start the local content server: %v", err)
 	}
 
-	s := &server{root: root, token: randomToken(), host: ln.Addr().String(), contentHost: cln.Addr().String(), dev: *dev, restart: make(chan struct{}, 1)}
+	s := &server{root: root, token: randomToken(), host: ln.Addr().String(), contentHost: cln.Addr().String(), dev: *dev, restart: make(chan struct{}, 1), quit: make(chan struct{}, 1)}
 	s.lib = Scan(root)
 
 	srv := &http.Server{Handler: s.routes(), ReadHeaderTimeout: 10 * time.Second}
@@ -136,10 +143,12 @@ func main() {
 		}
 	}
 
+	sh.setActions(func() { _ = openBrowser(openURL) }, s.requestQuit, root)
+
 	// This version is running, so launchers left over from an update are no
 	// longer needed as a fallback.
-	if dir, _, err := launcherLocation(); err == nil {
-		go cleanupAfterUpdate(dir)
+	if dir, name, err := launcherLocation(); err == nil {
+		go cleanupAfterUpdate(dir, name)
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -147,6 +156,9 @@ func main() {
 	restarting := false
 	select {
 	case <-ctx.Done():
+	case <-s.quit:
+		fmt.Println()
+		fmt.Println("Stopping...")
 	case <-s.restart:
 		restarting = true
 		fmt.Println()
@@ -162,7 +174,11 @@ func main() {
 	if restarting {
 		dir, name, err := launcherLocation()
 		if err == nil {
-			err = restartSelf(filepath.Join(dir, name), restartArgs(os.Args[1:]))
+			if isAppName(name) {
+				err = restartApp(filepath.Join(dir, name), restartArgs(os.Args[1:]))
+			} else {
+				err = restartSelf(filepath.Join(dir, name), restartArgs(os.Args[1:]))
+			}
 		}
 		if err != nil {
 			fmt.Println("The update was installed, but the library couldn't restart itself:", err)
@@ -170,6 +186,22 @@ func main() {
 			os.Exit(1)
 		}
 	}
+	return 0
+}
+
+// requestQuit asks serve to shut down. It never blocks.
+func (s *server) requestQuit() {
+	select {
+	case s.quit <- struct{}{}:
+	default:
+	}
+}
+
+// handleQuit is the web UI's Stop button. The response goes out before the
+// server shuts down (Shutdown waits for this request to finish).
+func (s *server) handleQuit(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, map[string]bool{"stopping": true})
+	s.requestQuit()
 }
 
 // restartArgs keeps the user's original flags and marks the new process as
@@ -189,7 +221,7 @@ func restartArgs(args []string) []string {
 var libraryFolderNames = []string{"Nomega", "OfflineLibrary"}
 
 // resolveLibraryRoot picks the library folder: the -library flag, else a
-// Nomega folder next to the executable, else one in the current directory.
+// Nomega folder next to the executable (or next to Nomega.app), else one in the current directory.
 // Drives set up before the rename have an OfflineLibrary folder instead,
 // which is still found. If none has a library.json, it returns the Nomega
 // folder next to the program so the UI can explain what it was looking for.
@@ -202,8 +234,11 @@ func resolveLibraryRoot(flagVal string) (string, error) {
 		if real, err := filepath.EvalSymlinks(exe); err == nil {
 			exe = real
 		}
+		// For Nomega.app, "next to the program" means next to the app, at
+		// its real location even if macOS translocated it.
+		dir := launcherDir(originalAppPath(exe))
 		for _, name := range libraryFolderNames {
-			candidates = append(candidates, filepath.Join(filepath.Dir(exe), name))
+			candidates = append(candidates, filepath.Join(dir, name))
 		}
 	}
 	if wd, err := os.Getwd(); err == nil {
@@ -229,6 +264,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("POST /api/rescan", s.handleRescan)
 	mux.HandleFunc("GET /api/status", s.handleStatus)
 	mux.HandleFunc("GET /api/config", s.handleConfig)
+	mux.HandleFunc("POST /api/quit", s.handleQuit)
 	mux.HandleFunc("GET /api/packs/{id}/zim", s.handleZimInfo)
 	mux.HandleFunc("GET /api/packs/{id}/search", s.handleZimSearch)
 	mux.HandleFunc("GET /content/{pack}/{path...}", s.handleContent)

@@ -144,6 +144,18 @@ func (s *server) handleStoreInstall(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// A fresh download of the app has no library yet: make one now, before
+	// downloading anything, so a problem shows up straight away.
+	if created, err := ensureLibrary(s.root); err != nil {
+		storeFail(w, http.StatusConflict, "Couldn't set up a library to install into: "+err.Error()+".")
+		return
+	} else if created {
+		fresh := Scan(s.root)
+		s.mu.Lock()
+		s.lib = fresh
+		s.mu.Unlock()
+	}
+
 	s.mu.RLock()
 	lib := s.lib
 	s.mu.RUnlock()
@@ -907,6 +919,10 @@ func (s *server) installDownloadedPack(e *CatalogEntry, dir string) error {
 // addToLibraryJSON lists newRel in library.json (in place of oldRel, if
 // given), after saving a backup to library.json.bak.
 func (s *server) addToLibraryJSON(newRel, oldRel string) error {
+	// Jobs started before the library existed (or after it was deleted).
+	if _, err := ensureLibrary(s.root); err != nil {
+		return err
+	}
 	return s.editLibraryPacks(func(packs []string) []string {
 		out := make([]string, 0, len(packs)+1)
 		added := false

@@ -9,7 +9,7 @@
   import PackCard from './PackCard.svelte';
   import Viewer from './Viewer.svelte';
 
-  import LibraryIcon from '@lucide/svelte/icons/library-big';
+  import nomegaMark from '$lib/assets/nomega-mark.svg';
   import RefreshCwIcon from '@lucide/svelte/icons/refresh-cw';
   import UnplugIcon from '@lucide/svelte/icons/unplug';
   import ServerOffIcon from '@lucide/svelte/icons/server-off';
@@ -215,12 +215,12 @@
 <header class="bg-background/80 sticky top-0 z-10 border-b backdrop-blur">
   <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
     <div class="flex items-center gap-3">
-      <div class="bg-primary text-primary-foreground flex size-9 items-center justify-center rounded-lg">
-        <LibraryIcon class="size-5" />
+      <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#0B0B0C]">
+        <img src={nomegaMark} alt="Nomega" class="w-[26px]" />
       </div>
       <div>
         <h1 class="text-lg font-semibold leading-tight tracking-tight">
-          {lib?.available ? lib.title : 'Nomega'}
+          Nomega
         </h1>
         {#if lib?.available}
           <p class="text-muted-foreground text-sm">{readyCount} of {lib.packs.length} packs ready</p>

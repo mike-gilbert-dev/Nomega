@@ -29,15 +29,25 @@ type releaseFile struct {
 	Size   int64  `json:"size"`
 }
 
+// releaseApp is a macOS app bundle (a folder), shipped as one zip asset.
+// Launchers from before app bundles ignore the "apps" field.
+type releaseApp struct {
+	Asset  string `json:"asset"`
+	SHA256 string `json:"sha256"`
+	Size   int64  `json:"size"`
+}
+
 type releaseManifest struct {
 	Schema  int                    `json:"schema"`
 	Version string                 `json:"version"`
 	Files   map[string]releaseFile `json:"files"`
+	Apps    map[string]releaseApp  `json:"apps,omitempty"`
 }
 
 var (
 	sha256Hex       = regexp.MustCompile(`^[0-9a-f]{64}$`)
 	releaseFileName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 ._-]*$`)
+	releaseAppName  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 ._-]*\.app$`)
 )
 
 // verifyReleaseManifest checks the signature over the exact manifest bytes,
@@ -74,6 +84,14 @@ func verifyReleaseManifest(manifest, sigText []byte, wantVersion string) (*relea
 			return nil, fmt.Errorf("the release manifest has an unsafe file name %q", name)
 		}
 		if !sha256Hex.MatchString(f.SHA256) || f.Size <= 0 {
+			return nil, fmt.Errorf("the release manifest entry for %q is invalid", name)
+		}
+	}
+	for name, a := range m.Apps {
+		if !releaseAppName.MatchString(name) || strings.Contains(name, "..") {
+			return nil, fmt.Errorf("the release manifest has an unsafe app name %q", name)
+		}
+		if !releaseFileName.MatchString(a.Asset) || strings.Contains(a.Asset, "..") || !sha256Hex.MatchString(a.SHA256) || a.Size <= 0 {
 			return nil, fmt.Errorf("the release manifest entry for %q is invalid", name)
 		}
 	}

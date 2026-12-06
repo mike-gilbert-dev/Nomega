@@ -122,7 +122,7 @@ func Scan(root string) *Library {
 	data, err := os.ReadFile(filepath.Join(root, "library.json"))
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
-			lib.Problems = append(lib.Problems, "No library.json was found here. If the library is on an external drive, check that the drive is connected.")
+			lib.Problems = append(lib.Problems, "No library.json was found here. If the library is on an external drive, check that the drive is connected. To start a new library here, install a pack from the Store.")
 		} else {
 			lib.Problems = append(lib.Problems, fmt.Sprintf("library.json could not be read: %v", err))
 		}
