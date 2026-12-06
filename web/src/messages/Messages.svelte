@@ -62,12 +62,49 @@
     tick().then(() => threadEl?.scrollTo({ top: threadEl.scrollHeight }));
   });
 
+  // The first public message asks for confirmation once (remembered in this
+  // browser): strangers nearby can read the public channel.
+  const WARNED_KEY = 'nomega.messages.publicWarned';
+  let publicWarned = $state(readWarned());
+  let confirmingPublic = $state(false);
+
+  function readWarned() {
+    try {
+      return localStorage.getItem(WARNED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  const canCompose = $derived(!!selectedNode || selected === PUBLIC);
+
   async function send(e: SubmitEvent) {
     e.preventDefault();
     const text = draft.trim();
-    if (!text || !selectedNode || draftBytes > MAX_BYTES) return;
+    if (!text || draftBytes > MAX_BYTES) return;
+    if (selectedNode) {
+      draft = '';
+      await mesh.sendDirect(selectedNode.num, text);
+    } else if (selected === PUBLIC) {
+      if (!publicWarned) {
+        confirmingPublic = true;
+        return;
+      }
+      draft = '';
+      await mesh.sendPublic(text);
+    }
+  }
+
+  async function confirmPublic() {
+    publicWarned = true;
+    confirmingPublic = false;
+    try {
+      localStorage.setItem(WARNED_KEY, '1');
+    } catch {}
+    const text = draft.trim();
+    if (!text || draftBytes > MAX_BYTES) return;
     draft = '';
-    await mesh.sendDirect(selectedNode.num, text);
+    await mesh.sendPublic(text);
   }
 
   const name = (num: number) => mesh.nodes[num]?.longName ?? `!${(num >>> 0).toString(16)}`;
@@ -242,9 +279,27 @@
           {/each}
         </div>
 
-        {#if selectedNode}
+        {#if confirmingPublic && !selectedNode}
+          <div class="border-t px-4 py-3 text-sm" role="alertdialog" aria-labelledby="public-warning">
+            <p id="public-warning" class="font-medium">Send to everyone in range?</p>
+            <p class="text-muted-foreground mt-1 text-xs">
+              Anyone with a Meshtastic radio nearby can read the public channel, including strangers. It isn't private.
+              To message one person, pick their radio under Direct messages.
+            </p>
+            <div class="mt-3 flex justify-end gap-2">
+              <Button size="sm" variant="outline" onclick={() => (confirmingPublic = false)}>Cancel</Button>
+              <Button size="sm" onclick={confirmPublic}>Send publicly</Button>
+            </div>
+          </div>
+        {/if}
+        {#if canCompose}
           <form class="flex items-center gap-2 border-t p-3" onsubmit={send}>
-            <Input bind:value={draft} placeholder={`Message ${selectedNode.longName}`} autocomplete="off" aria-label="Message" />
+            <Input
+              bind:value={draft}
+              placeholder={selectedNode ? `Message ${selectedNode.longName}` : 'Message everyone in range'}
+              autocomplete="off"
+              aria-label="Message"
+            />
             {#if draftBytes > MAX_BYTES - 40}
               <span class={cn('text-xs tabular-nums', draftBytes > MAX_BYTES ? 'text-destructive' : 'text-muted-foreground')}>
                 {MAX_BYTES - draftBytes}
@@ -254,11 +309,6 @@
               <SendIcon />
             </Button>
           </form>
-        {:else}
-          <p class="text-muted-foreground border-t px-4 py-3 text-xs">
-            Sending to the public channel is turned off while Messages is being tested. Pick a radio under Direct
-            messages to send a private message.
-          </p>
         {/if}
       </section>
     </main>

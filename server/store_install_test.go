@@ -9,6 +9,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -406,5 +407,35 @@ func TestStorePauseAndCancel(t *testing.T) {
 	}
 	if len(libraryPacks(t, s)) != 0 {
 		t.Fatal("nothing should be installed")
+	}
+}
+
+func TestExtractVerifiedReportsEachFile(t *testing.T) {
+	dir := t.TempDir()
+	zipPath := filepath.Join(dir, "a.zip")
+	f, _ := os.Create(zipPath)
+	zw := zip.NewWriter(f)
+	files := map[string]FileEntry{}
+	var wanted []string
+	for _, name := range []string{"one.txt", "two.txt", "three.txt"} {
+		w, _ := zw.Create("assets/" + name)
+		w.Write([]byte(name))
+		sum := sha256.Sum256([]byte(name))
+		p := "assets/" + name
+		files[p] = FileEntry{Path: p, SizeBytes: int64(len(name)), SHA256: hex.EncodeToString(sum[:])}
+		wanted = append(wanted, p)
+	}
+	zw.Close()
+	f.Close()
+
+	var got []string
+	err := extractVerified(zipPath, filepath.Join(dir, "out"), wanted, files, func(done, total int) {
+		got = append(got, fmt.Sprintf("%d/%d", done, total))
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(got, " ") != "1/3 2/3 3/3" {
+		t.Fatalf("progress: %v", got)
 	}
 }

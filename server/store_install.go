@@ -554,8 +554,14 @@ func (s *server) runStoreJob(ctx context.Context, job *storeJob) error {
 				return err
 			}
 		}
-		detail("checking", "Unpacking "+path.Base(d.URLs[0]))
-		if err := extractVerified(zipPath, dir, provides, files); err != nil {
+		name := path.Base(d.URLs[0])
+		detail("checking", "Unpacking "+name)
+		unpacked := func(done, total int) {
+			if total > 1 {
+				detail("checking", fmt.Sprintf("Unpacking %s (%d of %d files)", name, done, total))
+			}
+		}
+		if err := extractVerified(zipPath, dir, provides, files, unpacked); err != nil {
 			os.Remove(zipPath) // a bad archive is downloaded again next time
 			return err
 		}
@@ -822,7 +828,8 @@ func (m *speedMeter) update(total int64) float64 {
 
 // extractVerified takes each wanted manifest file out of the zip, matched by
 // file name, and keeps it only if its size and SHA-256 match the manifest.
-func extractVerified(zipPath, dir string, wanted []string, files map[string]FileEntry) error {
+// onFile, if set, is called after each file with the count so far.
+func extractVerified(zipPath, dir string, wanted []string, files map[string]FileEntry, onFile func(done, total int)) error {
 	zr, err := zip.OpenReader(zipPath)
 	if err != nil {
 		return fmt.Errorf("the downloaded archive can't be opened: %w", err)
@@ -835,7 +842,7 @@ func extractVerified(zipPath, dir string, wanted []string, files map[string]File
 			byName[name] = append(byName[name], zf)
 		}
 	}
-	for _, p := range wanted {
+	for i, p := range wanted {
 		want := files[p]
 		dest, err := SafeJoin(dir, p)
 		if err != nil {
@@ -859,6 +866,9 @@ func extractVerified(zipPath, dir string, wanted []string, files map[string]File
 		}
 		if !ok {
 			return fmt.Errorf("%s in the downloaded archive is missing or doesn't match its checksum", path.Base(p))
+		}
+		if onFile != nil {
+			onFile(i+1, len(wanted))
 		}
 	}
 	return nil

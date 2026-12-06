@@ -213,26 +213,43 @@ func resolveMapBuild(ctx context.Context, sourceName string) (url, build string,
 	if !ok {
 		return "", "", fmt.Errorf("unknown map source %q", sourceName)
 	}
-	req, err := http.NewRequestWithContext(ctx, "GET", src.BuildsIndex, nil)
-	if err != nil {
-		return "", "", err
-	}
-	req.Header.Set("User-Agent", "nomega/"+version)
-	resp, err := storeHTTPClient.Do(req)
-	if err != nil {
-		return "", "", fmt.Errorf("couldn't get the list of map builds: %w", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return "", "", &httpStatusError{status: resp.StatusCode, url: src.BuildsIndex}
-	}
 	var builds []struct {
 		Key     string `json:"key"`
 		Version string `json:"version"`
 		Size    int64  `json:"size"`
 	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(&builds); err != nil {
-		return "", "", fmt.Errorf("the list of map builds can't be read: %w", err)
+	// The list is small: give each try a time limit so a stalled connection
+	// is retried instead of hanging the install.
+	err = withRetries(ctx, func() error {
+		reqCtx, cancel := context.WithTimeout(ctx, storeStallAfter)
+		defer cancel()
+		req, err := http.NewRequestWithContext(reqCtx, "GET", src.BuildsIndex, nil)
+		if err != nil {
+			return err
+		}
+		req.Header.Set("User-Agent", "nomega/"+version)
+		resp, err := storeHTTPClient.Do(req)
+		if err != nil {
+			if reqCtx.Err() != nil && ctx.Err() == nil {
+				return errors.New("couldn't get the list of map builds: the connection stalled")
+			}
+			return fmt.Errorf("couldn't get the list of map builds: %w", err)
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			return &httpStatusError{status: resp.StatusCode, url: src.BuildsIndex}
+		}
+		builds = builds[:0]
+		if err := json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(&builds); err != nil {
+			if reqCtx.Err() != nil && ctx.Err() == nil {
+				return errors.New("couldn't get the list of map builds: the connection stalled")
+			}
+			return fmt.Errorf("the list of map builds can't be read: %w", err)
+		}
+		return nil
+	})
+	if err != nil {
+		return "", "", err
 	}
 	best := ""
 	for _, b := range builds {
@@ -387,8 +404,10 @@ type remoteTile struct {
 
 // collectRemoteTiles finds the source location of every wanted tile that
 // the archive has, reading leaf directories (in batches) as needed.
-func collectRemoteTiles(ctx context.Context, url string, h pmtilesHeader, root []pmtilesEntry, ids []uint64) ([]remoteTile, error) {
+// onLeaves, if set, reports leaf directory requests done and planned so far.
+func collectRemoteTiles(ctx context.Context, url string, h pmtilesHeader, root []pmtilesEntry, ids []uint64, onLeaves func(done, total int)) ([]remoteTile, error) {
 	var tiles []remoteTile
+	leavesDone, leavesTotal := 0, 0
 	type dirIDs struct {
 		entries []pmtilesEntry
 		ids     []uint64
@@ -420,6 +439,7 @@ func collectRemoteTiles(ctx context.Context, url string, h pmtilesHeader, root [
 		}
 		sort.Slice(keys, func(i, j int) bool { return keys[i].offset < keys[j].offset })
 		level = nil
+		leavesTotal += len(keys)
 		// Fetch leaves that are close together in one request.
 		for i := 0; i < len(keys); {
 			j := i + 1
@@ -446,6 +466,10 @@ func collectRemoteTiles(ctx context.Context, url string, h pmtilesHeader, root [
 					return nil, err
 				}
 				level = append(level, dirIDs{entries, wanted[k]})
+			}
+			leavesDone += j - i
+			if onLeaves != nil {
+				onLeaves(leavesDone, leavesTotal)
 			}
 			i = j
 		}
@@ -486,7 +510,9 @@ func extractPMTiles(ctx context.Context, url string, region mapRegion, minZ, max
 	if err != nil {
 		return stats, err
 	}
-	tiles, err := collectRemoteTiles(ctx, url, h, root, ids)
+	tiles, err := collectRemoteTiles(ctx, url, h, root, ids, func(done, total int) {
+		detail(fmt.Sprintf("Reading the map's index (%d of %d parts)", done, total))
+	})
 	if err != nil {
 		return stats, err
 	}
@@ -721,7 +747,7 @@ func estimateExtract(ctx context.Context, url string, region mapRegion, minZ, ma
 	if err != nil {
 		return 0, 0, err
 	}
-	found, err := collectRemoteTiles(ctx, url, h, root, ids)
+	found, err := collectRemoteTiles(ctx, url, h, root, ids, nil)
 	if err != nil {
 		return 0, 0, err
 	}

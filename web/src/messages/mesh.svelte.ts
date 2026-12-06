@@ -4,7 +4,9 @@
 //
 // Delivery status comes from the radio's routing receipts: an ACK sent by the
 // recipient means "delivered", an ACK from our own radio means another node
-// rebroadcast it ("relayed"), and an error code means it failed.
+// rebroadcast it ("relayed"), and an error code means it failed. Public
+// (broadcast) messages are never "delivered": nobody confirms them, so
+// "relayed" is the best they get.
 //
 // History: every message and status change is appended to a per-radio file
 // on the drive (see server/messages.go) and replayed when that radio is
@@ -149,18 +151,29 @@ class Mesh {
 
   /** Sends a direct message. Returns once it is queued; status updates follow. */
   async sendDirect(to: number, text: string) {
+    if (to === BROADCAST) return;
+    await this.send(to, text);
+  }
+
+  /** Sends a message on the public channel (channel 0), readable by everyone in range. */
+  async sendPublic(text: string) {
+    await this.send(BROADCAST, text);
+  }
+
+  private async send(to: number, text: string) {
     const device = this.device;
-    if (!device || this.state !== 'ready' || to === BROADCAST) return;
+    if (!device || this.state !== 'ready') return;
     // sendText echoes the outgoing packet through onMessagePacket (adding it
-    // to `messages`) before resolving on the delivery receipt.
+    // to `messages`) before resolving on the delivery receipt. With wantAck,
+    // a broadcast gets an implicit ACK once another radio repeats it.
     try {
-      await device.sendText(text, to, true, Types.ChannelNumber.Primary);
+      await device.sendText(text, to === BROADCAST ? 'broadcast' : to, true, Types.ChannelNumber.Primary);
     } catch (e) {
       // Queue timeouts and routing errors arrive here as { id, error }.
       const err = e as { id?: number; error?: number };
       const msg = err.id !== undefined ? this.messages.find((m) => m.id === err.id && m.outgoing) : undefined;
       if (msg && msg.status === 'sending') {
-        this.setStatus(msg, 'failed', routingError(err.error) ?? (e instanceof Error ? e.message : 'Not delivered'));
+        this.setStatus(msg, 'failed', routingError(err.error, msg.to) ?? (e instanceof Error ? e.message : 'Not delivered'));
       }
     }
   }
@@ -232,7 +245,7 @@ class Mesh {
         if (ctx.from === msg.to) this.setStatus(msg, 'delivered');
         else if (msg.status === 'sending') this.setStatus(msg, 'relayed');
       } else if (msg.status !== 'delivered') {
-        this.setStatus(msg, 'failed', routingError(code));
+        this.setStatus(msg, 'failed', routingError(code, msg.to));
       }
     });
 
@@ -389,8 +402,11 @@ function quietLogger(device: MeshDevice) {
   device.log = { trace: ignore, debug: ignore, info: ignore, warn, error, fatal: error } as unknown as MeshDevice['log'];
 }
 
-function routingError(code: number | undefined): string | undefined {
+function routingError(code: number | undefined, to?: number): string | undefined {
   if (code === undefined) return undefined;
+  if (to === BROADCAST && code === Protobuf.Mesh.Routing_Error.MAX_RETRANSMIT) {
+    return 'No other radio in range repeated it';
+  }
   const names: Record<number, string> = {
     [Protobuf.Mesh.Routing_Error.NO_ROUTE]: 'No route to that radio',
     [Protobuf.Mesh.Routing_Error.MAX_RETRANSMIT]: 'No reply after several tries',

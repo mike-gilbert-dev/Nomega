@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -273,6 +275,51 @@ func TestResolveMapBuild(t *testing.T) {
 	}
 	if _, _, err := resolveMapBuild(context.Background(), "elsewhere"); err == nil || !strings.Contains(err.Error(), "unknown") {
 		t.Fatalf("unknown source: %v", err)
+	}
+}
+
+func TestResolveMapBuildRetriesAStalledList(t *testing.T) {
+	oldStall, oldDelay := storeStallAfter, storeRetryDelay
+	storeStallAfter, storeRetryDelay = 100*time.Millisecond, func(int) time.Duration { return time.Millisecond }
+	t.Cleanup(func() { storeStallAfter, storeRetryDelay = oldStall, oldDelay })
+
+	var calls atomic.Int32
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if calls.Add(1) == 1 {
+			// The first answer never comes.
+			select {
+			case <-r.Context().Done():
+			case <-release:
+			}
+			return
+		}
+		w.Write([]byte(`[{"key":"20261206.pmtiles","version":"4.15.2","size":100}]`))
+	}))
+	defer srv.Close()
+	defer close(release)
+	old := mapSources["protomaps-v4"]
+	mapSources["protomaps-v4"] = mapSource{BuildsIndex: srv.URL + "/builds.json", BuildBase: "https://build.example/", Major: "4"}
+	defer func() { mapSources["protomaps-v4"] = old }()
+
+	done := make(chan error, 1)
+	go func() {
+		_, build, err := resolveMapBuild(context.Background(), "protomaps-v4")
+		if err == nil && build != "20261206" {
+			err = fmt.Errorf("build %q", build)
+		}
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("a stalled list of builds hung the install")
+	}
+	if calls.Load() < 2 {
+		t.Fatal("the stalled request wasn't retried")
 	}
 }
 
