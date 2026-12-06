@@ -34,7 +34,7 @@ const (
 
 	worldMaxZoom  = 7  // 191 MB for the whole world (measured 2026-12-06)
 	regionMinZoom = 8  // the world overview covers 0-7
-	regionMaxZoom = 14 // "Streets": roads, places, buildings in towns
+	regionMaxZoom = 15 // full detail: streets, buildings, shops, restaurants, house numbers (~2.2x the size of 14)
 )
 
 var mapSourceInfo = Source{
@@ -91,7 +91,7 @@ func TestMakeMapCatalog(t *testing.T) {
 			{Archive: "zip", URLs: []string{mapAssetsURL}, SizeBytes: int64(len(zipData)), SHA256: sha(zipData), ExtractTo: "assets/"},
 			{Path: "content/map.pmtiles", Extract: "pmtiles", Source: "protomaps-v4", Region: &world, MinZoom: 0, MaxZoom: worldMaxZoom, SizeBytes: worldSize},
 		},
-		Manifest: mapManifest("maps-world", "World overview map",
+		Manifest: mapManifest("maps-world", "protomaps-v4", "World overview map",
 			"The whole world at a glance: countries, states, cities, major roads and rivers. Also provides the map's place names and icons, which every regional map uses.",
 			assetFiles),
 	}}
@@ -127,8 +127,10 @@ func TestMakeMapCatalog(t *testing.T) {
 				Path: "content/map.pmtiles", Extract: "pmtiles", Source: "protomaps-v4",
 				Region: &region, MinZoom: regionMinZoom, MaxZoom: regionMaxZoom, SizeBytes: size,
 			}},
-			Manifest: mapManifest(id, r.Name+" map",
-				fmt.Sprintf("Streets, places and buildings in %s, for the Maps page. Uses the World overview map for place names and icons.", r.Name),
+			// The version names the detail level, so packs made at another
+			// level are offered as an update.
+			Manifest: mapManifest(id, fmt.Sprintf("protomaps-v4-z%d", regionMaxZoom), r.Name+" map",
+				fmt.Sprintf("Detailed map of %s: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.", r.Name),
 				nil),
 		})
 		t.Logf("%-22s %7.0f MB  %8d tiles", r.Name, float64(size)/1e6, tiles)
@@ -159,13 +161,13 @@ func TestMakeMapCatalog(t *testing.T) {
 	t.Logf("wrote ../catalog/maps.json (%d map packs)", len(recipes))
 }
 
-func mapManifest(id, title, description string, files []FileEntry) PackManifest {
+func mapManifest(id, version, title, description string, files []FileEntry) PackManifest {
 	if files == nil {
 		files = []FileEntry{}
 	}
 	return PackManifest{
 		SchemaVersion: SupportedSchema, PackID: id, Title: title, Description: description,
-		Category: "maps", Format: FormatPMTiles, Version: "protomaps-v4", Languages: []string{"en"},
+		Category: "maps", Format: FormatPMTiles, Version: version, Languages: []string{"en"},
 		Entrypoint: "content/map.pmtiles", Files: files, Source: mapSourceInfo,
 	}
 }

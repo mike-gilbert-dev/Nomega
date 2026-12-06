@@ -161,9 +161,10 @@ func (s *server) handleMaps(w http.ResponseWriter, r *http.Request) {
 // handleMapTile serves one vector tile from the installed map packs. A tile
 // no pack has is "204 No Content", which MapLibre draws as empty.
 //
-// The page draws two layers: the base (?coarse=1: the world overview, which
-// MapLibre enlarges past its last zoom level) and, on top, the detail from
-// regional packs (the default, most detailed pack first).
+// The page draws the base (?coarse=1: the world overview, which MapLibre
+// enlarges past its last zoom level) and, on top, one detail layer per level
+// of detail (?maxzoom=14: only packs that go to zoom 14), so each region is
+// enlarged from its own most detailed level instead of going blank.
 func (s *server) handleMapTile(w http.ResponseWriter, r *http.Request) {
 	z, errZ := strconv.ParseUint(r.PathValue("z"), 10, 8)
 	x, errX := strconv.ParseUint(r.PathValue("x"), 10, 32)
@@ -173,8 +174,17 @@ func (s *server) handleMapTile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	west, south, east, north := tileBounds(uint8(z), uint32(x), uint32(y))
+	onlyMaxZoom := -1
+	if v := r.URL.Query().Get("maxzoom"); v != "" {
+		if n, err := strconv.ParseUint(v, 10, 8); err == nil {
+			onlyMaxZoom = int(n)
+		}
+	}
 	for _, l := range s.mapLayers(r.URL.Query().Get("coarse") == "1") {
 		h := l.archive.header
+		if onlyMaxZoom >= 0 && int(h.MaxZoom) != onlyMaxZoom {
+			continue
+		}
 		if uint8(z) < h.MinZoom || uint8(z) > h.MaxZoom || east < h.MinLon || west > h.MaxLon || north < h.MinLat || south > h.MaxLat {
 			continue
 		}

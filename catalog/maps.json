@@ -3946,7 +3946,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 145681712,
+          "sizeBytes": 279860940,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -4188,17 +4188,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-al",
         "title": "Alabama map",
-        "description": "Streets, places and buildings in Alabama, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Alabama: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -4221,7 +4221,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 358750203,
+          "sizeBytes": 695280784,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -13495,17 +13495,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-ak",
         "title": "Alaska map",
-        "description": "Streets, places and buildings in Alaska, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Alaska: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -13528,7 +13528,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 213654116,
+          "sizeBytes": 464790881,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -13746,17 +13746,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-az",
         "title": "Arizona map",
-        "description": "Streets, places and buildings in Arizona, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Arizona: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -13779,7 +13779,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 90469278,
+          "sizeBytes": 189077566,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -14061,17 +14061,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-ar",
         "title": "Arkansas map",
-        "description": "Streets, places and buildings in Arkansas, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Arkansas: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -14094,7 +14094,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 523242360,
+          "sizeBytes": 1255954792,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -14980,17 +14980,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-ca",
         "title": "California map",
-        "description": "Streets, places and buildings in California, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of California: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -15013,7 +15013,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 251858135,
+          "sizeBytes": 524837620,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -15055,17 +15055,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-co",
         "title": "Colorado map",
-        "description": "Streets, places and buildings in Colorado, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Colorado: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -15088,7 +15088,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 71677788,
+          "sizeBytes": 184044675,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -15202,17 +15202,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-ct",
         "title": "Connecticut map",
-        "description": "Streets, places and buildings in Connecticut, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Connecticut: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -15235,7 +15235,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 19077776,
+          "sizeBytes": 35108868,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -15345,17 +15345,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-de",
         "title": "Delaware map",
-        "description": "Streets, places and buildings in Delaware, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Delaware: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -15378,7 +15378,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 8089511,
+          "sizeBytes": 20191158,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -15428,17 +15428,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-dc",
         "title": "District of Columbia map",
-        "description": "Streets, places and buildings in District of Columbia, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of District of Columbia: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -15461,7 +15461,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 596332291,
+          "sizeBytes": 1098490323,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -16499,17 +16499,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-fl",
         "title": "Florida map",
-        "description": "Streets, places and buildings in Florida, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Florida: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -16532,7 +16532,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 203815608,
+          "sizeBytes": 439215148,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -16902,17 +16902,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-ga",
         "title": "Georgia map",
-        "description": "Streets, places and buildings in Georgia, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Georgia: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -16935,7 +16935,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 14636608,
+          "sizeBytes": 31904289,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -17473,17 +17473,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-hi",
         "title": "Hawaii map",
-        "description": "Streets, places and buildings in Hawaii, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Hawaii: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -17506,7 +17506,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 124518462,
+          "sizeBytes": 253938490,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -17972,17 +17972,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-id",
         "title": "Idaho map",
-        "description": "Streets, places and buildings in Idaho, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Idaho: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -18005,7 +18005,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 225185593,
+          "sizeBytes": 483348369,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -18463,17 +18463,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-il",
         "title": "Illinois map",
-        "description": "Streets, places and buildings in Illinois, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Illinois: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -18496,7 +18496,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 142645297,
+          "sizeBytes": 300490420,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -18866,17 +18866,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-in",
         "title": "Indiana map",
-        "description": "Streets, places and buildings in Indiana, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Indiana: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -18899,7 +18899,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 115294843,
+          "sizeBytes": 242157634,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -19265,17 +19265,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-ia",
         "title": "Iowa map",
-        "description": "Streets, places and buildings in Iowa, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Iowa: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -19298,7 +19298,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 123430710,
+          "sizeBytes": 252920383,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -19412,17 +19412,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-ks",
         "title": "Kansas map",
-        "description": "Streets, places and buildings in Kansas, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Kansas: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -19445,7 +19445,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 107890783,
+          "sizeBytes": 229122948,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -20027,17 +20027,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-ky",
         "title": "Kentucky map",
-        "description": "Streets, places and buildings in Kentucky, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Kentucky: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -20060,7 +20060,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 108582937,
+          "sizeBytes": 218935830,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -20814,17 +20814,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-la",
         "title": "Louisiana map",
-        "description": "Streets, places and buildings in Louisiana, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Louisiana: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -20847,7 +20847,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 90558730,
+          "sizeBytes": 181774777,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -21461,17 +21461,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-me",
         "title": "Maine map",
-        "description": "Streets, places and buildings in Maine, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Maine: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -21494,7 +21494,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 112872283,
+          "sizeBytes": 253783834,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -22128,17 +22128,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-md",
         "title": "Maryland map",
-        "description": "Streets, places and buildings in Maryland, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Maryland: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -22161,7 +22161,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 121983495,
+          "sizeBytes": 295991913,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -22531,17 +22531,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-ma",
         "title": "Massachusetts map",
-        "description": "Streets, places and buildings in Massachusetts, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Massachusetts: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -22564,7 +22564,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 233508016,
+          "sizeBytes": 481928910,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -22906,17 +22906,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-mi",
         "title": "Michigan map",
-        "description": "Streets, places and buildings in Michigan, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Michigan: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -22939,7 +22939,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 240930354,
+          "sizeBytes": 488374831,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -23397,17 +23397,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-mn",
         "title": "Minnesota map",
-        "description": "Streets, places and buildings in Minnesota, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Minnesota: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -23430,7 +23430,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 70859971,
+          "sizeBytes": 150204781,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -23804,17 +23804,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-ms",
         "title": "Mississippi map",
-        "description": "Streets, places and buildings in Mississippi, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Mississippi: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -23837,7 +23837,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 177324774,
+          "sizeBytes": 359778488,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -24227,17 +24227,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-mo",
         "title": "Missouri map",
-        "description": "Streets, places and buildings in Missouri, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Missouri: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -24260,7 +24260,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 143053351,
+          "sizeBytes": 295336283,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -24614,17 +24614,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-mt",
         "title": "Montana map",
-        "description": "Streets, places and buildings in Montana, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Montana: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -24647,7 +24647,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 92606426,
+          "sizeBytes": 196598589,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -24861,17 +24861,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-ne",
         "title": "Nebraska map",
-        "description": "Streets, places and buildings in Nebraska, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Nebraska: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -24894,7 +24894,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 104217467,
+          "sizeBytes": 223700278,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -25020,17 +25020,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-nv",
         "title": "Nevada map",
-        "description": "Streets, places and buildings in Nevada, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Nevada: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -25053,7 +25053,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 55825038,
+          "sizeBytes": 108481516,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -25231,17 +25231,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-nh",
         "title": "New Hampshire map",
-        "description": "Streets, places and buildings in New Hampshire, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of New Hampshire: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -25264,7 +25264,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 107573701,
+          "sizeBytes": 211171417,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -25542,17 +25542,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-nj",
         "title": "New Jersey map",
-        "description": "Streets, places and buildings in New Jersey, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of New Jersey: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -25575,7 +25575,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 121935326,
+          "sizeBytes": 261821888,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -25653,17 +25653,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-nm",
         "title": "New Mexico map",
-        "description": "Streets, places and buildings in New Mexico, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of New Mexico: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -25686,7 +25686,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 222862611,
+          "sizeBytes": 576680176,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -26140,17 +26140,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-ny",
         "title": "New York map",
-        "description": "Streets, places and buildings in New York, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of New York: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -26173,7 +26173,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 240409917,
+          "sizeBytes": 517081610,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -26931,17 +26931,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-nc",
         "title": "North Carolina map",
-        "description": "Streets, places and buildings in North Carolina, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of North Carolina: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -26964,7 +26964,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 94171672,
+          "sizeBytes": 208995651,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -27074,17 +27074,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-nd",
         "title": "North Dakota map",
-        "description": "Streets, places and buildings in North Dakota, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of North Dakota: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -27107,7 +27107,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 249052568,
+          "sizeBytes": 489796887,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -27405,17 +27405,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-oh",
         "title": "Ohio map",
-        "description": "Streets, places and buildings in Ohio, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Ohio: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -27438,7 +27438,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 109586724,
+          "sizeBytes": 237921819,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -27732,17 +27732,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-ok",
         "title": "Oklahoma map",
-        "description": "Streets, places and buildings in Oklahoma, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Oklahoma: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -27765,7 +27765,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 199240436,
+          "sizeBytes": 427059268,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -28095,17 +28095,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-or",
         "title": "Oregon map",
-        "description": "Streets, places and buildings in Oregon, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Oregon: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -28128,7 +28128,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 239411694,
+          "sizeBytes": 493449936,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -28326,17 +28326,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-pa",
         "title": "Pennsylvania map",
-        "description": "Streets, places and buildings in Pennsylvania, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Pennsylvania: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -28359,7 +28359,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 32676278,
+          "sizeBytes": 59693161,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -28509,17 +28509,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-ri",
         "title": "Rhode Island map",
-        "description": "Streets, places and buildings in Rhode Island, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Rhode Island: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -28542,7 +28542,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 123567915,
+          "sizeBytes": 247865192,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -28872,17 +28872,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-sc",
         "title": "South Carolina map",
-        "description": "Streets, places and buildings in South Carolina, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of South Carolina: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -28905,7 +28905,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 66534221,
+          "sizeBytes": 141036241,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -29099,17 +29099,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-sd",
         "title": "South Dakota map",
-        "description": "Streets, places and buildings in South Dakota, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of South Dakota: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -29132,7 +29132,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 131202269,
+          "sizeBytes": 270190784,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -29438,17 +29438,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-tn",
         "title": "Tennessee map",
-        "description": "Streets, places and buildings in Tennessee, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Tennessee: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -29471,7 +29471,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 437745752,
+          "sizeBytes": 990630931,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -30753,17 +30753,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-tx",
         "title": "Texas map",
-        "description": "Streets, places and buildings in Texas, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Texas: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -30786,7 +30786,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 133045747,
+          "sizeBytes": 282002983,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -30840,17 +30840,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-ut",
         "title": "Utah map",
-        "description": "Streets, places and buildings in Utah, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Utah: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -30873,7 +30873,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 40011770,
+          "sizeBytes": 81366512,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -31051,17 +31051,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-vt",
         "title": "Vermont map",
-        "description": "Streets, places and buildings in Vermont, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Vermont: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -31084,7 +31084,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 220694954,
+          "sizeBytes": 493108056,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -31714,17 +31714,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-va",
         "title": "Virginia map",
-        "description": "Streets, places and buildings in Virginia, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Virginia: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -31747,7 +31747,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 245761826,
+          "sizeBytes": 526124262,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -32657,17 +32657,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-wa",
         "title": "Washington map",
-        "description": "Streets, places and buildings in Washington, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Washington: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -32690,7 +32690,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 135990618,
+          "sizeBytes": 232713092,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -33180,17 +33180,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-wv",
         "title": "West Virginia map",
-        "description": "Streets, places and buildings in West Virginia, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of West Virginia: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -33213,7 +33213,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 226807217,
+          "sizeBytes": 459284028,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -33603,17 +33603,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-wi",
         "title": "Wisconsin map",
-        "description": "Streets, places and buildings in Wisconsin, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Wisconsin: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],
@@ -33636,7 +33636,7 @@
       "downloads": [
         {
           "path": "content/map.pmtiles",
-          "sizeBytes": 123023959,
+          "sizeBytes": 242527195,
           "extract": "pmtiles",
           "source": "protomaps-v4",
           "region": {
@@ -33678,17 +33678,17 @@
             ]
           },
           "minZoom": 8,
-          "maxZoom": 14
+          "maxZoom": 15
         }
       ],
       "manifest": {
         "schemaVersion": 1,
         "packId": "maps-us-wy",
         "title": "Wyoming map",
-        "description": "Streets, places and buildings in Wyoming, for the Maps page. Uses the World overview map for place names and icons.",
+        "description": "Detailed map of Wyoming: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.",
         "category": "maps",
         "format": "pmtiles",
-        "version": "protomaps-v4",
+        "version": "protomaps-v4-z15",
         "languages": [
           "en"
         ],

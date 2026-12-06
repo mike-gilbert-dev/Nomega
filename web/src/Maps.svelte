@@ -73,34 +73,50 @@
   // version the map data is made for). Fonts and icons come from a map pack;
   // without them the map is drawn without labels.
   //
-  // With the world overview and more detailed regional packs installed, the
-  // map has two layers of data: "base" (the world overview, which MapLibre
-  // enlarges past its last zoom level, so the map never goes blank outside
-  // the regions) and "detail" (the regional packs, drawn on top from the
-  // zoom level after the world's).
+  // Map packs stop at different zoom levels (the world overview at 7,
+  // regional packs at 14 or 15). MapLibre enlarges a source's last level when
+  // zooming further, but only per source, so the map has one source per
+  // level: "base" (the world overview) underneath, then one "detail" source
+  // per level of detail, more detailed on top. Each region is then enlarged
+  // from its own most detailed level, and outside the regions the world map
+  // shows instead of a blank.
   function buildStyle(i: MapsInfo, dark: boolean): maplibregl.StyleSpecification {
     const flavor = namedFlavor(dark ? 'dark' : 'light');
-    const tiles = (coarse: boolean) => [`${location.origin}/api/maps/tiles/{z}/{x}/{y}${coarse ? '?coarse=1' : ''}`];
+    const tileUrl = (query: string) => [`${location.origin}/api/maps/tiles/{z}/{x}/{y}${query}`];
     const attribution = '© OpenStreetMap contributors · Protomaps';
     const keep = (l: { type: string }) => i.assets || l.type !== 'symbol';
+    const styleFor = (source: string) =>
+      (layers(source, flavor, { lang: 'en' }) as maplibregl.LayerSpecification[]).filter(keep);
 
     const world = i.packs.find((p) => p.packId === 'maps-world');
-    const split = world !== undefined && i.maxZoom > world.maxZoom;
-    const sources: maplibregl.StyleSpecification['sources'] = {
-      base: { type: 'vector', tiles: tiles(split), minzoom: 0, maxzoom: split ? world!.maxZoom : i.maxZoom, attribution },
-    };
-    let styleLayers = layers('base', flavor, { lang: 'en' }).filter(keep) as maplibregl.LayerSpecification[];
-    if (split) {
-      sources.detail = { type: 'vector', tiles: tiles(false), minzoom: world!.maxZoom + 1, maxzoom: i.maxZoom };
-      // World labels stop where the detail starts (they'd be doubled in the
-      // regions); outside the regions there's no finer data to label anyway.
-      styleLayers = styleLayers.map((l) =>
-        l.type === 'symbol' ? { ...l, maxzoom: Math.min(l.maxzoom ?? 24, world!.maxZoom + 1) } : l,
-      );
-      const detail = (layers('detail', flavor, { lang: 'en' }) as maplibregl.LayerSpecification[])
-        .filter(keep)
-        .filter((l) => l.type !== 'background') // one background is enough
-        .map((l) => ({ ...l, id: 'detail-' + l.id }));
+    const floor = world ? world.maxZoom : -1;
+    const levels = [...new Set(i.packs.filter((p) => p !== world && p.maxZoom > floor).map((p) => p.maxZoom))].sort((a, b) => a - b);
+
+    const sources: maplibregl.StyleSpecification['sources'] = {};
+    let styleLayers: maplibregl.LayerSpecification[] = [];
+    if (world) {
+      sources.base = { type: 'vector', tiles: tileUrl('?coarse=1'), minzoom: 0, maxzoom: world.maxZoom, attribution };
+      styleLayers = styleFor('base');
+      if (levels.length) {
+        // World labels stop where the detail starts (they'd be doubled in
+        // the regions); outside the regions there's no finer data to label.
+        styleLayers = styleLayers.map((l) =>
+          l.type === 'symbol' ? { ...l, maxzoom: Math.min(l.maxzoom ?? 24, world.maxZoom + 1) } : l,
+        );
+      }
+    }
+    for (const level of levels) {
+      const id = `detail${level}`;
+      sources[id] = {
+        type: 'vector',
+        tiles: tileUrl(`?maxzoom=${level}`),
+        minzoom: world ? world.maxZoom + 1 : 0,
+        maxzoom: level,
+        attribution,
+      };
+      const detail = styleFor(id)
+        .filter((l) => l.type !== 'background' || styleLayers.length === 0) // one background is enough
+        .map((l) => ({ ...l, id: `${id}-${l.id}` }));
       styleLayers = [...styleLayers, ...detail];
     }
     return {

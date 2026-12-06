@@ -90,6 +90,16 @@ func TestCombinedMap(t *testing.T) {
 	if rec := get(t, h, "/api/maps/tiles/4/10/6?coarse=1"); rec.Body.String() != "region" {
 		t.Errorf("coarse, only the region has it: %q", rec.Body.String())
 	}
+	// A detail layer only gets packs of its level.
+	if rec := get(t, h, "/api/maps/tiles/2/2/1?maxzoom=2"); rec.Body.String() != "world" {
+		t.Errorf("maxzoom=2: %q, want world", rec.Body.String())
+	}
+	if rec := get(t, h, "/api/maps/tiles/2/2/1?maxzoom=4"); rec.Body.String() != "region" {
+		t.Errorf("maxzoom=4: %q, want region", rec.Body.String())
+	}
+	if rec := get(t, h, "/api/maps/tiles/2/0/0?maxzoom=4"); rec.Code != http.StatusNoContent {
+		t.Errorf("maxzoom=4 outside the region: %d, want 204", rec.Code)
+	}
 	for _, path := range []string{"/api/maps/tiles/4/0/0", "/api/maps/tiles/3/5/3"} { // nobody has these
 		if rec := get(t, h, path); rec.Code != http.StatusNoContent {
 			t.Errorf("%s: %d, want 204", path, rec.Code)

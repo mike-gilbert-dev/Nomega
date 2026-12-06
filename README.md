@@ -153,7 +153,8 @@ Tests: `cd server; go test ./...`
   MapLibre styles (`assets/style-*.json`). Styles refer to pack files as `{base}…`.
   They contain no internet URLs, and the attribution is plain text.
 - **Map packs in the store:** the *World overview map* (`maps-world`, zoom 0–7, ~190 MB, plus
-  the map fonts and icons) and one pack per US state and D.C. (`maps-us-xx`, zoom 8–14). The
+  the map fonts and icons) and one pack per US state and D.C. (`maps-us-xx`, zoom 8–15: full detail,
+  including shops and restaurants, which the map data only has at zoom 15). The
   app makes each regional pack itself: it picks the newest Protomaps build
   (`build-metadata.protomaps.dev/builds.json`) and extracts the region with HTTP range requests
   (`server/maps_extract.go`), so nobody hosts the files. State outlines are Natural Earth,
