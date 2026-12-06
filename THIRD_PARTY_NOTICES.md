@@ -35,6 +35,15 @@ Each package's full license text ships with it (for example in
 `web/node_modules/<package>/LICENSE` after `npm install`, or in the Go module
 cache).
 
+## Map packs
+
+| Component | License | Source |
+| --- | --- | --- |
+| Map data: OpenStreetMap, via the Protomaps basemap builds | ODbL 1.0 (© OpenStreetMap contributors) | https://maps.protomaps.com/builds/ |
+| Map fonts (Noto Sans, from Protomaps basemaps-assets) | SIL OFL 1.1 | https://github.com/protomaps/basemaps-assets |
+| Map icons (Protomaps basemaps-assets sprites) | as published in that repository | https://github.com/protomaps/basemaps-assets |
+| US state outlines (`catalog/regions/us-states.json`) | Public domain (Natural Earth) | https://www.naturalearthdata.com |
+
 ## Content in packs
 
 Packs are data, not part of this program, and carry their own licenses. The

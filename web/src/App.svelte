@@ -18,6 +18,7 @@
   import BotIcon from '@lucide/svelte/icons/bot';
   import SettingsIcon from '@lucide/svelte/icons/settings';
   import BoxesIcon from '@lucide/svelte/icons/boxes';
+  import MapIcon from '@lucide/svelte/icons/map';
   import SearchIcon from '@lucide/svelte/icons/search';
   import ChevronLeftIcon from '@lucide/svelte/icons/chevron-left';
   import ChevronRightIcon from '@lucide/svelte/icons/chevron-right';
@@ -104,6 +105,7 @@
   // Chat is offered once the library has a model pack (the Chat page explains
   // anything else that's missing, such as the runtime).
   const hasChat = $derived(lib?.packs.some((p) => p.status === 'ok' && p.manifest?.format === 'llm') ?? false);
+  const hasMaps = $derived(lib?.packs.some((p) => p.status === 'ok' && p.manifest?.format === 'pmtiles') ?? false);
 
   // ---- Search, tag filter and pages ----
   // Kept for the browser tab (sessionStorage) so a reload doesn't lose your
@@ -199,12 +201,17 @@
   <Settings />
 {:else if hash.startsWith('#/store')}
   <Store />
+{:else if hash.startsWith('#/maps')}
+  <!-- All map packs on one map. MapLibre is ~1 MB, so it loads only here. -->
+  {#await import('./Maps.svelte') then { default: Maps }}
+    <Maps focus={decodeURIComponent(hash.slice('#/maps/'.length))} />
+  {/await}
 {:else if route && viewerPack && contentOrigin && !serverDown && lib?.available}
   {#key route.packId}
     {#if viewerPack.manifest?.format === 'pmtiles'}
-      <!-- MapLibre is ~1 MB, so it is only loaded when a map is opened. -->
-      {#await import('./MapViewer.svelte') then { default: MapViewer }}
-        <MapViewer pack={viewerPack} />
+      <!-- A map pack opens the combined map, zoomed to that pack. -->
+      {#await import('./Maps.svelte') then { default: Maps }}
+        <Maps focus={route.packId} />
       {/await}
     {:else}
       <Viewer pack={viewerPack} {contentOrigin} initialPath={route.path} />
@@ -228,6 +235,11 @@
       </div>
     </div>
     <div class="flex items-center gap-2">
+      {#if hasMaps}
+        <Button variant="outline" href="#/maps">
+          <MapIcon data-icon="inline-start" /> Maps
+        </Button>
+      {/if}
       {#if hasChat}
         <Button variant="outline" href="#/chat">
           <BotIcon data-icon="inline-start" /> Chat

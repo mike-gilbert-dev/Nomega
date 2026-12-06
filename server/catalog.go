@@ -9,10 +9,14 @@ package main
 // catalog/catalog.json, signed with the release key (catalog.json.sig), so
 // the app only trusts a catalogue the maintainer published.
 //
-// Recipes are data, not code: the only steps are "download this file" and
-// "download this zip and take these files out of it". Every file is checked
-// against the size and SHA-256 in the manifest, so the manifest stays the
-// single source of truth for what ends up on the drive.
+// Recipes are data, not code: the only steps are "download this file",
+// "download this zip and take these files out of it", and "extract this map
+// region from a known map source". Every downloaded file is checked against
+// the size and SHA-256 in the manifest, so the manifest stays the single
+// source of truth for what ends up on the drive. A map extract is unique, so
+// it can't have a checksum in advance: the extractor checks the result
+// (maps_extract.go), and the installer records its size and SHA-256 in the
+// pack.json it writes.
 
 import (
 	"crypto/ed25519"
@@ -26,8 +30,11 @@ import (
 	"strings"
 )
 
-// SupportedCatalogVersion is the catalogVersion this build reads.
-const SupportedCatalogVersion = 1
+// SupportedCatalogVersion is the newest catalogVersion this build reads.
+// Version 2 (catalog-v2.json) adds map extracts; catalog.json stays at
+// version 1 without them, because older apps reject a whole catalogue that
+// has a step they don't know.
+const SupportedCatalogVersion = 2
 
 // codeFormats are pack formats whose files the app runs as programs. A
 // catalogue entry in one of these formats must say so (runsCode), so the
@@ -53,18 +60,32 @@ type CatalogEntry struct {
 }
 
 // CatalogDownload is one step of a recipe. Either a plain file (Path set: the
-// manifest file it becomes) or a zip archive (Archive "zip"): the files the
+// manifest file it becomes), a zip archive (Archive "zip"): the files the
 // manifest lists under ExtractTo are taken out of the zip by file name, and
-// each must match its manifest size and SHA-256.
+// each must match its manifest size and SHA-256), or a map extract (Extract
+// "pmtiles": the file at Path is cut out of Source for Region at zoom levels
+// MinZoom..MaxZoom; SizeBytes is the expected size, for progress and space).
+// An extracted file isn't listed in the manifest: its size and SHA-256 are
+// added once it exists.
 type CatalogDownload struct {
 	Path string   `json:"path,omitempty"`
-	URLs []string `json:"urls"`
+	URLs []string `json:"urls,omitempty"`
 
 	Archive   string `json:"archive,omitempty"`
 	SizeBytes int64  `json:"sizeBytes,omitempty"`
 	SHA256    string `json:"sha256,omitempty"`
 	ExtractTo string `json:"extractTo,omitempty"`
+
+	Extract string     `json:"extract,omitempty"`
+	Source  string     `json:"source,omitempty"`
+	Region  *mapRegion `json:"region,omitempty"`
+	MinZoom uint8      `json:"minZoom,omitempty"`
+	MaxZoom uint8      `json:"maxZoom,omitempty"`
 }
+
+// maxExtractZoom is the most detailed level a catalogue extract may ask for
+// (the Protomaps build goes to 15).
+const maxExtractZoom = 15
 
 // FindEntry returns the catalogue entry for a pack, or nil.
 func (c *Catalog) FindEntry(id string) *CatalogEntry {
@@ -96,7 +117,7 @@ func parseCatalog(data []byte) (*Catalog, error) {
 	if err := json.Unmarshal(data, &c); err != nil {
 		return nil, fmt.Errorf("the pack list can't be read: %w", err)
 	}
-	if c.CatalogVersion != SupportedCatalogVersion {
+	if c.CatalogVersion < 1 || c.CatalogVersion > SupportedCatalogVersion {
 		return nil, fmt.Errorf("the pack list uses version %d, but this app reads version %d; a newer version of the app may be needed", c.CatalogVersion, SupportedCatalogVersion)
 	}
 	if problems := validateCatalog(&c); len(problems) > 0 {
@@ -135,7 +156,16 @@ func validateCatalogEntry(e *CatalogEntry, ids map[string]bool) []string {
 	if e.PackID != m.PackID {
 		problems = append(problems, fmt.Sprintf("packId doesn't match the manifest's packId %q", m.PackID))
 	}
-	problems = append(problems, validateManifestForInstall(m)...)
+	// Map extracts aren't in the manifest until they exist; check the
+	// manifest as it will be once they're added.
+	check := *m
+	check.Files = append([]FileEntry(nil), m.Files...)
+	for _, d := range e.Downloads {
+		if d.Extract != "" && d.Path != "" {
+			check.Files = append(check.Files, FileEntry{Path: d.Path, SizeBytes: 1, SHA256: strings.Repeat("0", 64)})
+		}
+	}
+	problems = append(problems, validateManifestForInstall(&check)...)
 	if codeFormats[m.Format] && !e.RunsCode {
 		problems = append(problems, fmt.Sprintf("%q packs run code, so runsCode must be true", m.Format))
 	}
@@ -160,6 +190,11 @@ func validateCatalogEntry(e *CatalogEntry, ids map[string]bool) []string {
 	}
 	for i, d := range e.Downloads {
 		where := fmt.Sprintf("downloads[%d]", i)
+		if d.Extract != "" {
+			problems = append(problems, validateExtract(where, &d, m)...)
+			total += d.SizeBytes
+			continue
+		}
 		problems = append(problems, validateURLs(where, d.URLs)...)
 		switch {
 		case d.Archive == "" && d.Path != "":
@@ -228,6 +263,47 @@ func validateCatalogEntry(e *CatalogEntry, ids map[string]bool) []string {
 	}
 	if e.SizeBytes != total {
 		problems = append(problems, fmt.Sprintf("sizeBytes is %d but the downloads add up to %d", e.SizeBytes, total))
+	}
+	return problems
+}
+
+// validateExtract checks a map extract step.
+func validateExtract(where string, d *CatalogDownload, m *PackManifest) []string {
+	var problems []string
+	if d.Extract != "pmtiles" {
+		return []string{fmt.Sprintf("%s: extract type %q isn't supported (only \"pmtiles\")", where, d.Extract)}
+	}
+	if m.Format != FormatPMTiles {
+		problems = append(problems, where+": map extracts are only for pmtiles packs")
+	}
+	if len(d.URLs) > 0 || d.Archive != "" || d.SHA256 != "" || d.ExtractTo != "" {
+		problems = append(problems, where+": a map extract takes its data from source; remove urls, archive, sha256 and extractTo")
+	}
+	if _, ok := mapSources[d.Source]; !ok {
+		problems = append(problems, fmt.Sprintf("%s: unknown map source %q", where, d.Source))
+	}
+	if d.Path == "" {
+		problems = append(problems, where+": needs path (the map file it becomes)")
+	} else {
+		if _, err := SafeJoin(catalogCheckBase, d.Path); err != nil {
+			problems = append(problems, fmt.Sprintf("%s: path %q is not allowed: %v", where, d.Path, err))
+		}
+		for _, f := range m.Files {
+			if f.Path == d.Path {
+				problems = append(problems, fmt.Sprintf("%s: %s is extracted, so it can't also be listed in the manifest's files", where, d.Path))
+			}
+		}
+	}
+	if d.Region == nil {
+		problems = append(problems, where+": needs region")
+	} else if err := d.Region.validate(); err != nil {
+		problems = append(problems, fmt.Sprintf("%s: %v", where, err))
+	}
+	if d.MinZoom > d.MaxZoom || d.MaxZoom > maxExtractZoom {
+		problems = append(problems, fmt.Sprintf("%s: zoom levels must satisfy minZoom <= maxZoom <= %d", where, maxExtractZoom))
+	}
+	if d.SizeBytes <= 0 {
+		problems = append(problems, where+": needs sizeBytes (the expected size, for progress and drive space)")
 	}
 	return problems
 }

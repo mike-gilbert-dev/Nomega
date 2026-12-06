@@ -102,6 +102,7 @@ func (s *server) releasePack(p *Pack) {
 		return
 	}
 	s.archives.drop(p.Manifest.PackID)
+	s.maps.drop(p.Manifest.PackID)
 	st := s.runner.status()
 	if st.State == RunnerStarting || st.State == RunnerReady {
 		if st.PackID == p.Manifest.PackID || p.Manifest.Format == FormatLLMRuntime {

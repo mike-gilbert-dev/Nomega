@@ -118,8 +118,14 @@ func TestCatalogProblems(t *testing.T) {
 
 func TestCatalogVersion(t *testing.T) {
 	c := sampleCatalog()
-	c.CatalogVersion = 2
-	if _, err := parseCatalog(mustJSON(t, c)); err == nil || !strings.Contains(err.Error(), "version 2") {
+	for _, v := range []int{1, 2} {
+		c.CatalogVersion = v
+		if _, err := parseCatalog(mustJSON(t, c)); err != nil {
+			t.Fatalf("version %d should be read: %v", v, err)
+		}
+	}
+	c.CatalogVersion = 3
+	if _, err := parseCatalog(mustJSON(t, c)); err == nil || !strings.Contains(err.Error(), "version 3") {
 		t.Fatalf("want a version error, got %v", err)
 	}
 }
@@ -158,26 +164,45 @@ func TestVerifyCatalogSignature(t *testing.T) {
 // release key compiled into the app (re-run scripts/make-catalog.ps1 after
 // any change).
 func TestCommittedCatalog(t *testing.T) {
-	dir := filepath.Join("..", "catalog")
-	data, err := os.ReadFile(filepath.Join(dir, "catalog.json"))
-	if errors.Is(err, fs.ErrNotExist) {
-		t.Skip("no catalog/catalog.json yet")
-	}
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := parseCatalog(data); err != nil {
-		t.Fatal(err)
-	}
-	sig, err := os.ReadFile(filepath.Join(dir, "catalog.json.sig"))
-	if errors.Is(err, fs.ErrNotExist) {
-		t.Log("catalog.json is not signed yet; run scripts/make-catalog.ps1 to sign it")
-		return
-	}
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := verifyCatalog(data, sig); err != nil {
-		t.Fatalf("%v (catalog.json changed after signing? re-run scripts/make-catalog.ps1)", err)
+	for _, name := range []string{"catalog.json", "catalog-v2.json"} {
+		t.Run(name, func(t *testing.T) {
+			dir := filepath.Join("..", "catalog")
+			data, err := os.ReadFile(filepath.Join(dir, name))
+			if errors.Is(err, fs.ErrNotExist) {
+				t.Skip("no catalog/" + name + " yet")
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			c, err := parseCatalog(data)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if name == "catalog.json" {
+				// Read by v0.5.1 and older, which reject the whole list if
+				// any step is one they don't know.
+				if c.CatalogVersion != 1 {
+					t.Fatalf("catalog.json must stay at catalogVersion 1, got %d", c.CatalogVersion)
+				}
+				for _, e := range c.Packs {
+					for _, d := range e.Downloads {
+						if d.Extract != "" {
+							t.Fatalf("%s: catalog.json must not contain map extracts (they go in catalog-v2.json)", e.PackID)
+						}
+					}
+				}
+			}
+			sig, err := os.ReadFile(filepath.Join(dir, name+".sig"))
+			if errors.Is(err, fs.ErrNotExist) {
+				t.Log(name + " is not signed yet; run scripts/make-catalog.ps1 to sign it")
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := verifyCatalog(data, sig); err != nil {
+				t.Fatalf("%v (%s changed after signing? re-run scripts/make-catalog.ps1)", err, name)
+			}
+		})
 	}
 }

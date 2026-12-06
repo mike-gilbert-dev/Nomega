@@ -22,7 +22,9 @@ import (
 	"time"
 )
 
-const catalogRepoURL = "https://raw.githubusercontent.com/" + updateRepo + "/main/catalog/catalog.json"
+// catalog-v2.json is the full list, including map packs. catalog.json (the
+// same list without them) is what v0.5.1 and older read.
+const catalogRepoURL = "https://raw.githubusercontent.com/" + updateRepo + "/main/catalog/catalog-v2.json"
 
 // catalogURL is where "Check for new packs" downloads the list from. Set
 // OLIB_CATALOG_URL to test against another copy (it must still be signed).

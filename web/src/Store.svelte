@@ -186,7 +186,13 @@
   const shown = $derived(
     (view?.packs ?? [])
       .filter((p) => !activeCategory || p.category === activeCategory)
-      .sort((a, b) => categoryOf(a.category).label.localeCompare(categoryOf(b.category).label) || a.title.localeCompare(b.title)),
+      .sort(
+        (a, b) =>
+          categoryOf(a.category).label.localeCompare(categoryOf(b.category).label) ||
+          // The world overview first among the maps: every regional map needs it.
+          Number(b.packId === 'maps-world') - Number(a.packId === 'maps-world') ||
+          a.title.localeCompare(b.title),
+      ),
   );
   const installedCount = $derived(view?.packs.filter((p) => p.state === 'installed').length ?? 0);
   const updateCount = $derived(view?.packs.filter((p) => p.state === 'update').length ?? 0);

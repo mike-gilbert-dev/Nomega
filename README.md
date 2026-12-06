@@ -152,8 +152,26 @@ Tests: `cd server; go test ./...`
 - A map pack contains the `.pmtiles` archive plus its fonts, icons, and light and dark
   MapLibre styles (`assets/style-*.json`). Styles refer to pack files as `{base}…`.
   They contain no internet URLs, and the attribution is plain text.
-- The viewer is MapLibre GL 6 with the pmtiles protocol. It reads tiles over HTTP range requests
-  from `/content/`. It is lazy-loaded, so the library page stays small.
+- **Map packs in the store:** the *World overview map* (`maps-world`, zoom 0–7, ~190 MB, plus
+  the map fonts and icons) and one pack per US state and D.C. (`maps-us-xx`, zoom 8–14). The
+  app makes each regional pack itself: it picks the newest Protomaps build
+  (`build-metadata.protomaps.dev/builds.json`) and extracts the region with HTTP range requests
+  (`server/maps_extract.go`), so nobody hosts the files. State outlines are Natural Earth,
+  padded and simplified (`catalog/regions/us-states.json`). An extract has no published
+  checksum; the extractor checks every tile of the result, and the installer records the file's
+  size and SHA-256 in `pack.json`.
+- `scripts\make-map-catalog.ps1` regenerates `catalog/maps.json` (size estimates from the current
+  build) and the fonts-and-icons zip, published once as the `map-assets-v1` GitHub release.
+  `scripts\make-catalog.ps1` merges it into `catalog/catalog-v2.json` (read by v0.6+);
+  `catalog/catalog.json` stays without map packs for v0.5.1 and older, which can't read them.
+- **Maps** (header button, `#/maps`) shows every installed map pack on one map. The launcher
+  serves all tiles from `/api/maps/tiles/{z}/{x}/{y}` (`server/maps.go`, with a small PMTiles
+  reader in `server/pmtiles.go`), using whichever installed pack has each tile, most detailed
+  first. The style is built into the page (`@protomaps/basemaps`); fonts and icons come from
+  `maps-world` (or any map pack that has them). With the world overview and regional packs
+  installed, the map has two layers: the world (enlarged past zoom 7, so the map never goes
+  blank) and the regional detail on top. Opening a map pack opens the combined map zoomed to it. The page uses MapLibre GL 6 and
+  is lazy-loaded, so the library page stays small.
 - Maps support browsing and zooming only. Place search and routing are separate features.
 - Headless Edge with SwiftShader draws only the map background, so check maps in a real browser.
 

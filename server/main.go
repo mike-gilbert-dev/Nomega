@@ -46,6 +46,7 @@ type server struct {
 	dev         bool
 
 	archives archiveSet
+	maps     mapSet // open map archives, for the combined map
 
 	updates updater
 	restart chan struct{} // the updater signals here once new launchers are in place
@@ -169,6 +170,7 @@ func serve(sh *appShell) int {
 	_ = srv.Shutdown(shutdownCtx)
 	_ = csrv.Shutdown(shutdownCtx)
 	s.archives.closeAll()
+	s.maps.closeAll()
 	s.runner.stop() // frees the model's memory before a restart or exit
 
 	if restarting {
@@ -265,6 +267,8 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /api/status", s.handleStatus)
 	mux.HandleFunc("GET /api/config", s.handleConfig)
 	mux.HandleFunc("POST /api/quit", s.handleQuit)
+	mux.HandleFunc("GET /api/maps", s.handleMaps)
+	mux.HandleFunc("GET /api/maps/tiles/{z}/{x}/{y}", s.handleMapTile)
 	mux.HandleFunc("GET /api/packs/{id}/zim", s.handleZimInfo)
 	mux.HandleFunc("GET /api/packs/{id}/search", s.handleZimSearch)
 	mux.HandleFunc("GET /content/{pack}/{path...}", s.handleContent)
@@ -364,6 +368,7 @@ func (s *server) handleRescan(w http.ResponseWriter, r *http.Request) {
 	s.mu.Unlock()
 	// Reopen archives on next use: the drive may have been swapped or reconnected.
 	s.archives.closeAll()
+	s.maps.closeAll()
 	s.llm.reset() // packs may have been added, removed or recopied
 	writeJSON(w, lib)
 }

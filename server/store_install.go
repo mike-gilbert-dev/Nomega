@@ -83,6 +83,12 @@ type jobProgress struct {
 	PackID   string   `json:"packId"`
 	Version  string   `json:"version"`
 	Verified []string `json:"verified"` // manifest paths already downloaded and checked
+
+	// Map extracts already made (not in the catalogue's manifest, since
+	// their size and checksum aren't known in advance), with the build they
+	// came from.
+	Extracted map[string]FileEntry `json:"extracted,omitempty"`
+	MapBuild  string               `json:"mapBuild,omitempty"`
 }
 
 func (s *server) incomingPath(packID string) string {
@@ -478,6 +484,26 @@ func (s *server) runStoreJob(ctx context.Context, job *storeJob) error {
 	}
 
 	for i, d := range e.Downloads {
+		if d.Extract != "" {
+			if _, done := prog.Extracted[d.Path]; done && verified[d.Path] {
+				finished += d.SizeBytes
+				continue
+			}
+			fe, build, err := runExtract(ctx, dir, &d, progress, detail)
+			if err != nil {
+				return err
+			}
+			if prog.Extracted == nil {
+				prog.Extracted = map[string]FileEntry{}
+			}
+			prog.Extracted[d.Path] = fe
+			prog.MapBuild = build
+			finished += d.SizeBytes
+			if err := markVerified(d.Path); err != nil {
+				return err
+			}
+			continue
+		}
 		if d.Archive == "" {
 			f := files[d.Path]
 			if verified[d.Path] {
@@ -542,7 +568,50 @@ func (s *server) runStoreJob(ctx context.Context, job *storeJob) error {
 	progress(0)
 
 	detail("installing", "Adding to the library")
-	return s.installDownloadedPack(e, dir)
+	return s.installDownloadedPack(e, dir, prog)
+}
+
+// runExtract makes one map extract (download step d) in dir and returns its
+// manifest entry and the build it came from. Progress is scaled to the
+// step's expected size, so the pack's overall progress stays consistent.
+func runExtract(ctx context.Context, dir string, d *CatalogDownload, progress func(int64), detail func(state, text string)) (FileEntry, string, error) {
+	dest, err := SafeJoin(dir, d.Path)
+	if err != nil {
+		return FileEntry{}, "", err
+	}
+	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
+		return FileEntry{}, "", err
+	}
+	detail("downloading", "Finding the latest map")
+	url, build, err := resolveMapBuild(ctx, d.Source)
+	if err != nil {
+		return FileEntry{}, "", err
+	}
+	_, err = extractPMTiles(ctx, url, *d.Region, d.MinZoom, d.MaxZoom, dest+".part",
+		func(done, total int64) {
+			if total > 0 {
+				progress(min(done, total) * d.SizeBytes / total)
+			}
+		},
+		func(text string) { detail("downloading", text) })
+	if err != nil {
+		return FileEntry{}, "", err
+	}
+	detail("checking", "Checking the map")
+	f, err := os.Open(dest + ".part")
+	if err != nil {
+		return FileEntry{}, "", err
+	}
+	h := sha256.New()
+	n, err := io.Copy(h, ctxReader{ctx, f})
+	f.Close()
+	if err != nil {
+		return FileEntry{}, "", err
+	}
+	if err := os.Rename(dest+".part", dest); err != nil {
+		return FileEntry{}, "", err
+	}
+	return FileEntry{Path: d.Path, SizeBytes: n, SHA256: hex.EncodeToString(h.Sum(nil))}, build, nil
 }
 
 // ---- Downloading one file ----
@@ -826,8 +895,22 @@ func extractOne(zf *zip.File, dest string, want FileEntry) error {
 
 // ---- Adding the finished pack to the library ----
 
-func (s *server) installDownloadedPack(e *CatalogEntry, dir string) error {
-	manifest, err := json.MarshalIndent(e.Manifest, "", "  ")
+func (s *server) installDownloadedPack(e *CatalogEntry, dir string, prog jobProgress) error {
+	// Map extracts join the manifest now that their size and checksum are
+	// known; the pack's content date is the map build's.
+	m := e.Manifest
+	if len(prog.Extracted) > 0 {
+		m.Files = append([]FileEntry(nil), m.Files...)
+		for _, d := range e.Downloads {
+			if fe, ok := prog.Extracted[d.Path]; ok && d.Extract != "" {
+				m.Files = append(m.Files, fe)
+			}
+		}
+		if b := prog.MapBuild; len(b) == 8 {
+			m.ContentDate = b[0:4] + "-" + b[4:6] + "-" + b[6:8]
+		}
+	}
+	manifest, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {
 		return err
 	}
