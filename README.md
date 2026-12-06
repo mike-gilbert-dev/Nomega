@@ -60,7 +60,7 @@ installs `Nomega.app`, and are removed once it has started.
 | `scripts/release.ps1` | Builds, signs and notarizes `Nomega.app`, signs `release.json`, and zips a release; with `-Publish`, tags, pushes and creates the GitHub release. |
 | `scripts/sign-mac.ps1` | Developer ID signing, notarization and stapling with [rcodesign](https://github.com/indygreg/apple-platform-rs) on Windows (pinned, checksum-verified download into `tools/`). `-Test` signs and notarizes a copy of the built `Nomega.app`. |
 | `server/cmd/distpack/` | Build helper: merges the arm64 and x86_64 Mac launchers into one universal binary, and writes release zips with Unix permissions (so `Nomega.app` and the launchers stay runnable after unzipping). |
-| `packaging/macos/` | The Mac app icon (`Nomega.icns`, made from the 256 px PNG next to it). |
+| `packaging/macos/` | The Mac app icon: `Nomega-icon.svg` (the Nomega mark on the Obsidian tile, macOS icon grid) is the source; `Nomega-icon-1024.png` is rendered from it, and `Nomega.icns` (16–1024 px) from that. |
 
 ## Build
 

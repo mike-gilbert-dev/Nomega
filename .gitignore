@@ -12,3 +12,5 @@ test-drive/Nomega/data/
 # Radio config backups contain channel and private encryption keys
 backups/
 docs/
+# Files the Claude desktop app saves from chats
+Claude outputs/
