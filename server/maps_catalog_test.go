@@ -35,6 +35,9 @@ const (
 	worldMaxZoom  = 7  // 191 MB for the whole world (measured 2026-12-06)
 	regionMinZoom = 8  // the world overview covers 0-7
 	regionMaxZoom = 15 // full detail: streets, buildings, shops, restaurants, house numbers (~2.2x the size of 14)
+	// regionAreas counts changes to catalog/regions/us-states.json that call
+	// for re-extracting installed packs. 2: coastal water and islands added.
+	regionAreas = 2
 )
 
 var mapSourceInfo = Source{
@@ -127,9 +130,9 @@ func TestMakeMapCatalog(t *testing.T) {
 				Path: "content/map.pmtiles", Extract: "pmtiles", Source: "protomaps-v4",
 				Region: &region, MinZoom: regionMinZoom, MaxZoom: regionMaxZoom, SizeBytes: size,
 			}},
-			// The version names the detail level, so packs made at another
-			// level are offered as an update.
-			Manifest: mapManifest(id, fmt.Sprintf("protomaps-v4-z%d", regionMaxZoom), r.Name+" map",
+			// The version names the detail level and the area, so packs made
+			// at another level or with an older outline are offered as an update.
+			Manifest: mapManifest(id, fmt.Sprintf("protomaps-v4-z%d-a%d", regionMaxZoom, regionAreas), r.Name+" map",
 				fmt.Sprintf("Detailed map of %s: streets, buildings, shops, restaurants and other places, for the Maps page. Uses the World overview map for place names and icons.", r.Name),
 				nil),
 		})
